@@ -3,6 +3,12 @@ import { WIDTH, PX } from '../art/pixel.js';
 import { t } from '../i18n/index.js';
 import WindowView from '../objects/WindowView.js';
 import Cat from '../objects/Cat.js';
+import Cup from '../objects/Cup.js';
+import Shelf from '../objects/Shelf.js';
+import Button from '../objects/Button.js';
+import InfoLine from '../objects/InfoLine.js';
+import GameState from '../core/GameState.js';
+import { isEmpty } from '../systems/brew.js';
 
 export default class TeaShopScene extends Phaser.Scene {
   constructor() {
@@ -20,10 +26,34 @@ export default class TeaShopScene extends Phaser.Scene {
 
     this.createTeapot();
     new Cat(this);
+    this.createWorkbench();
+  }
+
+  createWorkbench() {
+    const state = new GameState();
+    new Cup(this, state);
+    const info = new InfoLine(this, state);
+    this.shelf = new Shelf(this, state, {
+      onPick: (id) => {
+        if (state.pick(id) === 'full') info.flash('info.full');
+        else info.showCup();
+      },
+      onHover: (id) => info.showIngredient(id),
+      onLeave: () => info.showCup(),
+    });
+    const empty = new Button(this, {
+      x: 30, y: 174, width: 38, height: 13, label: t('ui.empty'),
+      onClick: () => {
+        state.emptyCup();
+        info.showCup();
+      },
+    });
+    empty.setEnabled(false);
+    state.on('cup', () => empty.setEnabled(!isEmpty(state.cup)));
   }
 
   createTeapot() {
-    this.add.image(134 * PX, 126 * PX, 'teapot').setOrigin(0, 1).setDepth(20);
+    this.sillTeapot = this.add.image(134 * PX, 126 * PX, 'teapot').setOrigin(0, 1).setDepth(20);
     this.time.addEvent({
       delay: 900,
       loop: true,

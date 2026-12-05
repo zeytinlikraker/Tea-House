@@ -67,13 +67,13 @@ function drawCat({ rect, shape }, { breath = 0, tail = 0, ear = 0, eyes = 'close
   const curve = [[39, 20], [38, 22], [36, 23.5], [33, 24], [30, 24], [27, 24], [24, 24]];
   const tailPixels = new Map();
   curve.forEach(([x, y], i) => {
-    const lift = tail * Math.max(0, i - 3) * 1.4;
+    const lift = tail * Math.max(0, i - 4);
     ellipsePixels(x, y - lift, 1.6, 1.4, 25, tailPixels);
   });
   shape(tailPixels, C.catFur, C.catLine);
-  const tipLift = Math.round(tail * 3 * 1.4);
+  const tipLift = tail * 2;
   rect(23, 23 - tipLift, 3, 3, C.catLight);
-  rect(32, 23 - Math.round(tail * 0.2), 2, 3, C.catShade);
+  rect(32, 23, 2, 3, C.catShade);
 }
 
 export function buildCatTextures(scene) {

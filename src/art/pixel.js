@@ -32,6 +32,14 @@ function createPainter(ctx) {
   return { rect, clear, dither, shape };
 }
 
+export function drawMap({ rect }, rows, colors, offsetX = 0, offsetY = 0) {
+  rows.forEach((row, y) => {
+    [...row].forEach((key, x) => {
+      if (colors[key]) rect(offsetX + x, offsetY + y, 1, 1, colors[key]);
+    });
+  });
+}
+
 export function ellipsePixels(cx, cy, rx, ry, maxY = Infinity, pixels = new Map()) {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -44,6 +52,8 @@ export function ellipsePixels(cx, cy, rx, ry, maxY = Infinity, pixels = new Map(
 
 export function makeTexture(scene, key, width, height, draw) {
   const texture = scene.textures.createCanvas(key, width * PX, height * PX);
-  draw(createPainter(texture.getContext()));
+  const painter = createPainter(texture.getContext());
+  draw(painter);
   texture.refresh();
+  return { texture, painter };
 }

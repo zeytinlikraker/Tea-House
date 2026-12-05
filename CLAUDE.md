@@ -4,8 +4,8 @@ Arkada video/dizi izlerken yanda açık tutulan, rahatlatıcı, süre sınırı 
 Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
 
 ## Durum
-- Aşama: Adım 1 tamam (oda, pencere, yağmur, tezgah, pervazda uyuyan kedi).
-- Sıradaki adım: Adım 2 (malzemeler, fincan, demleme, boşaltma)
+- Aşama: Adım 2 tamam (8 malzeme, klasik fincan, demleme, boşaltma). Kullanıcı Adım 1 görünümünü beğendi.
+- Sıradaki adım: Adım 3 (müşteri, istek, servis, bahşiş)
 
 ## Çalışma kuralları
 - Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
@@ -27,6 +27,11 @@ Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
 - Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki nesneler.
 - Kedi baştan dükkandadır (pervazın solu). Tıklayınca gözünü açar, kalp çıkar; mırlama sesi Adım 4'te.
 - Müşteri için pencerenin orta/sağ kısmı, fincan için tezgahtaki yeşil örtü ayrıldı.
+
+## Tezgah düzeni (sanat pikseli)
+- 138-148 bilgi satırı; 150-192 tezgah üstü (örtü ortada, `Empty` solda, sağ taraf `Serve` için boş).
+- Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği 18; en fazla 6 baz + 5 ekstra ve 9 aroma sığacak şekilde Adım 6'da kontrol edilmeli (üst rafta yuva 16'ya inebilir).
+- Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
 
 ## Dil desteği
 - Oyuncuya görünen her metin `src/i18n/en.js` içinde anahtarla tutulur, `t(key, params)` ile okunur.
@@ -68,7 +73,7 @@ Tea House/
 │  │  ├─ GameState.js        tek doğruluk kaynağı + olaylar
 │  │  └─ SaveManager.js
 │  ├─ systems/               Phaser ve DOM bilmez, test edilebilir
-│  │  ├─ brew.js             karışım profili, renk, tarif anahtarı
+│  │  ├─ brew.js             fincan işlemleri, profil, renk, tarif anahtarı
 │  │  ├─ scoring.js          eşleşme ve bahşiş
 │  │  ├─ customerFlow.js     müşteri durum makinesi
 │  │  └─ shop.js
@@ -86,8 +91,10 @@ Tea House/
 │  ├─ objects/               canlı sahne nesneleri
 │  │  ├─ WindowView.js      yağmur, camdaki damlalar, ışıklar, yoldan geçen
 │  │  ├─ Cat.js
-│  │  ├─ Cup.js
-│  │  ├─ Shelf.js
+│  │  ├─ Cup.js             demleme, damlatma, boşaltma, buhar
+│  │  ├─ Shelf.js           kavanozlar
+│  │  ├─ Button.js          tezgah üstü düğmeler
+│  │  ├─ InfoLine.js        pervaz altındaki bilgi satırı
 │  │  └─ Customer.js
 │  ├─ audio/
 │  │  ├─ AudioManager.js     kanallar, ses ayarları
@@ -99,7 +106,7 @@ Tea House/
 │     ├─ Shop.js
 │     └─ Settings.js
 └─ tests/
-   └─ systems.test.js        node --test
+   └─ brew.test.js           node --test
 ```
 
 Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
@@ -167,7 +174,7 @@ cup = { base: null, additions: [] }
 ```
 - 1 baz (başka baz seçilirse değişir) + en fazla 3 ek, her biri bir kez.
 - Durumlar: bos → demleniyor (kısa animasyon) → hazir → servis → bos.
-- Ek malzemeler her sırayla eklenebilir. Baz olmadan servis yok.
+- Ek malzemeler her sırayla eklenebilir; seçili eke tekrar tıklamak çıkarır. Baz olmadan servis yok.
 - Boşaltma her an, bedelsiz. Stok sınırsız.
 
 ## Müşteri ve istek
@@ -228,3 +235,4 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Referans proje incelendi, plan taslağı hazırlandı. `C:\dev\Tea House` içinde yalnızca .git, .gitattributes, LICENSE var.
 - 2026-12-05: Plan onaylandı (360x480, sistem fontu, kedili karışık müşteriler, İngilizce oyun, görsel fincan çeşitleri). Adım 0 yapıldı.
 - 2026-12-05: Adım 1 yapıldı, headless tarayıcıda kontrol edildi.
+- 2026-12-05: Adım 2 yapıldı; `node --test` 7/7, headless tarayıcıda kontrol edildi. Kedinin kuyruk karesi düzeltildi.

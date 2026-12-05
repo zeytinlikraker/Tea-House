@@ -4,6 +4,7 @@ import { makeTexture, ellipsePixels, ART_WIDTH, ART_HEIGHT } from './pixel.js';
 export const GLASS = { x: 18, y: 24, w: 144, h: 100 };
 export const STREET_Y = 104;
 export const LAMP = { x: 132, y: 62 };
+export const SHELVES = [215, 237];
 export const CITY_WINDOWS = [
   [26, 80], [33, 80], [26, 88], [52, 72], [59, 80], [74, 86],
   [100, 76], [107, 76], [100, 85], [146, 78], [153, 86], [118, 90],
@@ -110,36 +111,38 @@ function drawCurtainRod({ rect }) {
   rect(ART_WIDTH - 5, 17, 3, 4, C.woodHi);
 }
 
-function drawCounter({ rect, dither }) {
+function drawCounter({ rect }) {
   const top = 150;
   rect(0, top - 2, ART_WIDTH, 2, C.woodDeep);
-  rect(0, top, ART_WIDTH, 52, C.woodLight);
+  rect(0, top, ART_WIDTH, 42, C.woodLight);
   rect(0, top, ART_WIDTH, 2, C.woodHi);
-  for (const y of [166, 184]) rect(0, y, ART_WIDTH, 1, C.wood);
+  for (const y of [163, 178]) rect(0, y, ART_WIDTH, 1, C.wood);
   const random = seeded(23);
-  for (let i = 0; i < 60; i++) {
-    const y = top + 3 + Math.floor(random() * 47);
+  for (let i = 0; i < 50; i++) {
+    const y = top + 3 + Math.floor(random() * 37);
     rect(Math.floor(random() * 170), y, 3 + Math.floor(random() * 10), 1, C.wood);
   }
 
-  rect(0, 202, ART_WIDTH, 3, C.woodHi);
-  rect(0, 205, ART_WIDTH, 2, C.woodDeep);
-  rect(0, 207, ART_WIDTH, ART_HEIGHT - 207, C.wood);
-  for (let x = 0; x < ART_WIDTH; x += 36) {
-    rect(x, 207, 1, ART_HEIGHT - 207, C.woodDeep);
-    rect(x + 1, 207, 1, ART_HEIGHT - 207, C.woodLight);
-    for (let i = 0; i < 4; i++) {
-      rect(x + 5 + Math.floor(random() * 20), 212 + Math.floor(random() * 24), 1, 3 + Math.floor(random() * 6), C.woodDark);
-    }
+  rect(0, 192, ART_WIDTH, 2, C.woodHi);
+  rect(0, 194, ART_WIDTH, 2, C.woodDeep);
+  rect(0, 196, ART_WIDTH, ART_HEIGHT - 196, C.woodDark);
+  for (const y of SHELVES) {
+    rect(4, y - 18, ART_WIDTH - 8, 18, C.woodDeep);
+    rect(2, y, ART_WIDTH - 4, 1, C.woodHi);
+    rect(2, y + 1, ART_WIDTH - 4, 2, C.wood);
   }
-  dither(0, 232, ART_WIDTH, 8, C.woodDark);
 
-  rect(63, 164, 54, 30, C.matShade);
-  rect(64, 164, 52, 28, C.mat);
-  for (let x = 66; x < 115; x += 4) {
-    rect(x, 166, 2, 1, C.cream);
-    rect(x, 189, 2, 1, C.cream);
+  rect(59, 160, 62, 30, C.matShade);
+  rect(60, 160, 60, 28, C.mat);
+  for (let x = 62; x < 118; x += 4) {
+    rect(x, 162, 2, 1, C.cream);
+    rect(x, 185, 2, 1, C.cream);
   }
+}
+
+function drawInfoPlaque({ rect }) {
+  rect(7, 137, ART_WIDTH - 14, 12, C.woodDeep);
+  rect(8, 138, ART_WIDTH - 16, 10, C.ink);
 }
 
 function drawTeapot({ rect, shape }) {
@@ -169,6 +172,7 @@ export function buildRoomTextures(scene) {
     drawCurtain(p, false);
     drawSign(p);
     drawCounter(p);
+    drawInfoPlaque(p);
   });
   makeTexture(scene, 'teapot', 22, 15, drawTeapot);
   makeTexture(scene, 'city_light', 3, 4, ({ rect }) => rect(0, 0, 3, 4, C.cityWindow));
