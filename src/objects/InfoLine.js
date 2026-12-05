@@ -1,5 +1,6 @@
 import { PALETTE as C } from '../art/palette.js';
 import { WIDTH, PX } from '../art/pixel.js';
+import { INFO_BAR } from '../art/room.js';
 import { isEmpty, topTags } from '../systems/brew.js';
 import { t } from '../i18n/index.js';
 import { getIngredient } from '../data/ingredients.js';
@@ -10,11 +11,12 @@ export default class InfoLine {
   constructor(scene, state) {
     this.scene = scene;
     this.state = state;
-    this.text = scene.add.text(WIDTH / 2, 143 * PX, '', {
+    scene.add.image(INFO_BAR.x * PX, INFO_BAR.y * PX, 'info_bar').setOrigin(0).setDepth(60);
+    this.text = scene.add.text(WIDTH / 2, (INFO_BAR.y + INFO_BAR.h / 2) * PX, '', {
       fontFamily: 'ui-monospace, Consolas, monospace',
       fontSize: '12px',
       color: C.cream,
-    }).setOrigin(0.5).setDepth(30);
+    }).setOrigin(0.5).setDepth(61);
     this.showCup();
   }
 

@@ -36,6 +36,7 @@ export const PALETTE = {
   matShade: '#5b6655',
 
   cream: '#d9c8a9',
+  bubble: '#e8dcc2',
   iron: '#4d4754',
   ironLight: '#726a78',
   flameOuter: '#d9854f',

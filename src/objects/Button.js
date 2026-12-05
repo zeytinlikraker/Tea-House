@@ -24,6 +24,10 @@ export default class Button {
     this.setEnabled(true);
   }
 
+  setLabel(label) {
+    this.label.setText(label);
+  }
+
   setEnabled(enabled) {
     this.enabled = enabled;
     this.container.setAlpha(enabled ? 1 : 0.45);

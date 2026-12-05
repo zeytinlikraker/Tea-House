@@ -8,9 +8,9 @@ const CENTER = 90;
 const BOTTOM = 191;
 const LEFT = CENTER - CUP_SIZE.w / 2;
 const TOP = BOTTOM - CUP_SIZE.h;
-const SPOUT = { x: 97, y: 158 };
+const SPOUT = { x: 97, y: 159 };
 const POUR_MS = 1300;
-const POUR_ANGLE = -22;
+const POUR_ANGLE = -20;
 
 export default class Cup {
   constructor(scene, state) {
@@ -35,7 +35,8 @@ export default class Cup {
   }
 
   onChange({ action, id }) {
-    if (action === 'emptied') this.drain();
+    if (action === 'served') this.handOver();
+    else if (action === 'emptied') this.drain();
     else if (action === 'base') this.pour();
     else if (action === 'added') this.drop(id);
     else if (action === 'removed') this.refresh();
@@ -151,6 +152,14 @@ export default class Cup {
       this.view.color = null;
       this.draw();
     });
+    this.draw();
+  }
+
+  handOver() {
+    this.colorTween?.stop();
+    this.stopPouring();
+    this.scene.stove.goHome();
+    this.view = { level: 0, color: null, additions: [] };
     this.draw();
   }
 

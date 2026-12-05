@@ -4,8 +4,8 @@ Arkada video/dizi izlerken yanda açık tutulan, rahatlatıcı, süre sınırı 
 Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
 
 ## Durum
-- Aşama: Adım 2 tamam (8 malzeme, klasik fincan, demleme, boşaltma). Kullanıcı Adım 1 görünümünü beğendi.
-- Sıradaki adım: Adım 3 (müşteri, istek, servis, bahşiş)
+- Aşama: Adım 3 tamam (6 insan müşteri, 7 istek, ipucu, servis, tepki, bahşiş). Para henüz kaydedilmiyor.
+- Sıradaki adım: Adım 4 (sesler ve ses ayarları)
 
 ## Çalışma kuralları
 - Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
@@ -25,12 +25,13 @@ Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
 ## Sahne notları
 - Çizim koordinatları sanat pikselidir (180x240); sahnede `PX` ile çarpılır.
 - `outside` texture en altta, `room` texture üstte; camın olduğu alan saydamdır, dış dünyadaki hareketli şeyler böylece kendiliğinden kırpılır.
-- Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki kedi, 29-33 ocak ve fincan, 41-43 dökülen su, uçan demlik ve malzemeler.
+- Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki kedi, 29-33 ocak ve fincan, 22 müşteri, 41-46 dökülen su, uçan demlik, malzemeler ve servis fincanı, 50-52 balon, kalp, para.
 - Kedi baştan dükkandadır (pervazın solu). Tıklayınca gözünü açar, kalp çıkar; mırlama sesi Adım 4'te.
 - Müşteri için pencerenin orta/sağ kısmı, fincan için tezgahtaki yeşil örtü ayrıldı.
 
 ## Tezgah düzeni (sanat pikseli)
-- 138-148 bilgi satırı; 150-192 tezgah üstü: örtü ve fincan ortada, ocak ve demlik sağda, düğmeler solda (`Empty` altta, `Serve` Adım 3'te onun üstüne).
+- 134-146 bilgi barı (her şeyin üstünde, derinlik 60-61); 150-192 tezgah üstü: örtü ve fincan ortada, ocak ve demlik sağda, düğmeler solda (üstte `Serve`/`Ring bell`, altta `Empty`).
+- Müşteri pervazın sağında durur (x 125), alt kenarı 134 (bilgi barının üst kenarı); konuşma balonu pencerenin üstünde.
 - Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği 18; en fazla 6 baz + 5 ekstra ve 9 aroma sığacak şekilde Adım 6'da kontrol edilmeli (üst rafta yuva 16'ya inebilir).
 - Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
 
@@ -75,8 +76,8 @@ Tea House/
 │  │  └─ SaveManager.js
 │  ├─ systems/               Phaser ve DOM bilmez, test edilebilir
 │  │  ├─ brew.js             fincan işlemleri, profil, renk, tarif anahtarı
-│  │  ├─ scoring.js          eşleşme ve bahşiş
-│  │  ├─ customerFlow.js     müşteri durum makinesi
+│  │  ├─ scoring.js          eşleşme, bahşiş, istek yapılabilir mi
+│  │  ├─ customerFlow.js     müşteri/istek seçimi, aşama sırası
 │  │  └─ shop.js
 │  ├─ scenes/
 │  │  ├─ BootScene.js        texture üretimini çağırır
@@ -98,6 +99,10 @@ Tea House/
 │  │  ├─ Shelf.js           kavanozlar
 │  │  ├─ Button.js          tezgah üstü düğmeler
 │  │  ├─ InfoLine.js        pervaz altındaki bilgi satırı
+│  │  ├─ Customer.js        geliş, yudumlama, tepki, ayrılış zamanlaması
+│  │  ├─ Arms.js            fincanı tutan kollar ve eller
+│  │  ├─ SpeechBubble.js
+│  │  ├─ CoinCounter.js
 │  │  └─ Customer.js
 │  ├─ audio/
 │  │  ├─ AudioManager.js     kanallar, ses ayarları
@@ -109,7 +114,8 @@ Tea House/
 │     ├─ Shop.js
 │     └─ Settings.js
 └─ tests/
-   └─ brew.test.js           node --test
+   ├─ brew.test.js           node --test
+   └─ visit.test.js
 ```
 
 Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
@@ -197,7 +203,9 @@ cup = { base: null, additions: [] }
 
 - Yalnızca açık malzemelerle "tam" yapılabilen istekler sorulur (otomatik kontrol).
 - "Bir ipucu daha" ile ikinci, daha açık cümle istenebilir; bedelsiz.
-- Akış: yok → geliyor → bekliyor (süresiz) → içiyor → tepki + bahşiş → gidiyor → yok.
+- Akış (`visit.phase`): yok → arriving → waiting (süresiz) → drinking → reacting → leaving → yok. Geçişler `GameState.advance(from)`; para `drinking` bitince eklenir.
+- İlk müşteri 2.5 sn sonra gelir. Tepki balonu 7 sn kalır, tıklanırsa müşteri hemen gider.
+- Ana düğme müşteri yokken `Ring bell`, varken `Serve`. `GameState.autoInvite` ayar paneline bağlanacak.
 - Yeni müşteri: gidişten 10-25 sn sonra veya "Zili çal" ile. Ayardan yalnızca elle çağırma seçilebilir. Sıra yok.
 
 ## Puanlama / bahşiş
@@ -241,3 +249,6 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Adım 2 yapıldı; `node --test` 7/7, headless tarayıcıda kontrol edildi. Kedinin kuyruk karesi düzeltildi.
 - 2026-12-05: Kullanıcı isteğiyle demlik ocağa taşındı; müşteriler yalnızca insan olacak.
 - 2026-12-05: Demlik fincanla orantılı olacak şekilde büyütüldü (41x28), çizimi `art/stove.js`'e taşındı.
+- 2026-12-05: Adım 3 yapıldı; `node --test` 14/14, tam müşteri döngüsü headless tarayıcıda denendi.
+- 2026-12-05: Bilgi barı ayrı katman yapıldı ve en üste alındı; müşteri barın üstünde bitiyor.
+- 2026-12-05: Müşteriler fincanı iki eliyle tutuyor (`objects/Arms.js`).

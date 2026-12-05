@@ -8,6 +8,8 @@ import Cup from '../objects/Cup.js';
 import Shelf from '../objects/Shelf.js';
 import Button from '../objects/Button.js';
 import InfoLine from '../objects/InfoLine.js';
+import CoinCounter from '../objects/CoinCounter.js';
+import Customer from '../objects/Customer.js';
 import GameState from '../core/GameState.js';
 import { isEmpty } from '../systems/brew.js';
 
@@ -42,15 +44,36 @@ export default class TeaShopScene extends Phaser.Scene {
       onHover: (id) => info.showIngredient(id),
       onLeave: () => info.showCup(),
     });
+    this.createButtons(state, info);
+    new CoinCounter(this, state);
+    new Customer(this, state);
+  }
+
+  createButtons(state, info) {
+    const column = { x: 30, width: 42, height: 13 };
+    const main = new Button(this, {
+      ...column, y: 164, label: t('ui.bell'),
+      onClick: () => {
+        if (!state.visit) state.callCustomer();
+        else if (state.serve()) info.showCup();
+      },
+    });
     const empty = new Button(this, {
-      x: 30, y: 174, width: 38, height: 13, label: t('ui.empty'),
+      ...column, y: 182, label: t('ui.empty'),
       onClick: () => {
         state.emptyCup();
         info.showCup();
       },
     });
-    empty.setEnabled(false);
-    state.on('cup', () => empty.setEnabled(!isEmpty(state.cup)));
+
+    const refresh = () => {
+      main.setLabel(t(state.visit ? 'ui.serve' : 'ui.bell'));
+      main.setEnabled(!state.visit || state.canServe());
+      empty.setEnabled(!isEmpty(state.cup));
+    };
+    state.on('cup', refresh);
+    state.on('visit', refresh);
+    refresh();
   }
 
   update(time, delta) {

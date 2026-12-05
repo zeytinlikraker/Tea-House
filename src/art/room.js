@@ -5,6 +5,7 @@ export const GLASS = { x: 18, y: 24, w: 144, h: 100 };
 export const STREET_Y = 104;
 export const LAMP = { x: 132, y: 62 };
 export const SHELVES = [215, 237];
+export const INFO_BAR = { x: 7, y: 134, w: 166, h: 12 };
 export const CITY_WINDOWS = [
   [26, 80], [33, 80], [26, 88], [52, 72], [59, 80], [74, 86],
   [100, 76], [107, 76], [100, 85], [146, 78], [153, 86], [118, 90],
@@ -141,8 +142,8 @@ function drawCounter({ rect }) {
 }
 
 function drawInfoPlaque({ rect }) {
-  rect(7, 137, ART_WIDTH - 14, 12, C.woodDeep);
-  rect(8, 138, ART_WIDTH - 16, 10, C.ink);
+  rect(0, 0, INFO_BAR.w, INFO_BAR.h, C.woodDeep);
+  rect(1, 1, INFO_BAR.w - 2, INFO_BAR.h - 2, C.ink);
 }
 
 export function buildRoomTextures(scene) {
@@ -154,8 +155,8 @@ export function buildRoomTextures(scene) {
     drawCurtain(p, false);
     drawSign(p);
     drawCounter(p);
-    drawInfoPlaque(p);
   });
+  makeTexture(scene, 'info_bar', INFO_BAR.w, INFO_BAR.h, drawInfoPlaque);
   makeTexture(scene, 'city_light', 3, 4, ({ rect }) => rect(0, 0, 3, 4, C.cityWindow));
   makeTexture(scene, 'dot', 1, 1, ({ rect }) => rect(0, 0, 1, 1, C.cream));
 
