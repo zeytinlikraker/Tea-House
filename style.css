@@ -267,3 +267,12 @@ body {
   font-size: 11px;
   color: #d9b86f;
 }
+
+.panel .test-coins {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-style: dashed;
+  border-color: #c9a45c;
+}

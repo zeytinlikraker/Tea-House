@@ -148,6 +148,11 @@ export default class GameState {
     return true;
   }
 
+  addCoins(amount) {
+    this.coins += amount;
+    this.emit('coins', this.coins);
+  }
+
   use(id) {
     if (!this.isOwned(id)) return false;
     const item = getItem(id);

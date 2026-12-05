@@ -117,6 +117,7 @@ export default {
   'shop.title': 'Shop',
   'shop.coins': 'You have {coins} coins',
   'shop.buy': 'Buy · {price}',
+  'shop.testCoins': '+{amount} coins (test)',
   'shop.use': 'Use',
   'shop.inUse': 'In use',
   'shop.onShelf': 'On the shelf',

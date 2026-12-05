@@ -4,6 +4,9 @@ import { SECTIONS, CATALOG } from '../systems/shop.js';
 import { element } from './dom.js';
 import Overlay from './Overlay.js';
 
+const TEST_COINS = 150;
+const isLocal = () => ['localhost', '127.0.0.1', '[::1]', '[::]'].includes(location.hostname);
+
 const itemName = ({ kind, id }) => t(kind === 'ingredient' ? `ingredient.${id}` : `item.${id}`);
 
 function itemNote({ kind, id }) {
@@ -33,9 +36,20 @@ export default class Shop extends Overlay {
     ]);
     this.body.replaceChildren(
       element('p', { className: 'shop-coins', textContent: t('shop.coins', { coins: this.state.coins }) }),
+      ...(isLocal() ? [this.testButton()] : []),
       ...sections,
     );
     this.body.scrollTop = scroll;
+  }
+
+  testButton() {
+    const button = element('button', {
+      type: 'button',
+      className: 'test-coins',
+      textContent: t('shop.testCoins', { amount: TEST_COINS }),
+    });
+    button.addEventListener('click', () => this.state.addCoins(TEST_COINS));
+    return button;
   }
 
   card(item) {
