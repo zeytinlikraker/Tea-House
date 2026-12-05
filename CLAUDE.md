@@ -17,19 +17,20 @@ Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
 ## Onaylanan kararlar
 - Ekran 360x480 dikey.
 - Web font yok, sistem fontu.
-- Müşteriler insan ve hayvan karışık; kediler mutlaka olsun.
+- Müşteriler yalnızca insan. Kedi müşteri olmaz; dükkanın kedisi pervazda durur (kullanıcı kedileri çok seviyor).
+- Demlik pencere önünde durmaz; tezgahın sağındaki ocağın üstündedir, demlerken fincana gidip geri döner.
 - Oyun dili İngilizce, ileride başka diller eklenebilir.
 - Şimdilik tek fincan; ileride yalnızca görsel fark yaratan fincan çeşitleri.
 
 ## Sahne notları
 - Çizim koordinatları sanat pikselidir (180x240); sahnede `PX` ile çarpılır.
 - `outside` texture en altta, `room` texture üstte; camın olduğu alan saydamdır, dış dünyadaki hareketli şeyler böylece kendiliğinden kırpılır.
-- Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki nesneler.
+- Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki kedi, 29-33 ocak ve fincan, 41-43 dökülen su, uçan demlik ve malzemeler.
 - Kedi baştan dükkandadır (pervazın solu). Tıklayınca gözünü açar, kalp çıkar; mırlama sesi Adım 4'te.
 - Müşteri için pencerenin orta/sağ kısmı, fincan için tezgahtaki yeşil örtü ayrıldı.
 
 ## Tezgah düzeni (sanat pikseli)
-- 138-148 bilgi satırı; 150-192 tezgah üstü (örtü ortada, `Empty` solda, sağ taraf `Serve` için boş).
+- 138-148 bilgi satırı; 150-192 tezgah üstü: örtü ve fincan ortada, ocak ve demlik sağda, düğmeler solda (`Empty` altta, `Serve` Adım 3'te onun üstüne).
 - Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği 18; en fazla 6 baz + 5 ekstra ve 9 aroma sığacak şekilde Adım 6'da kontrol edilmeli (üst rafta yuva 16'ya inebilir).
 - Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
 
@@ -83,14 +84,16 @@ Tea House/
 │  ├─ art/                   piksel çizim kodu
 │  │  ├─ palette.js
 │  │  ├─ pixel.js            ortak yardımcılar
-│  │  ├─ room.js            dış manzara, duvar, pencere, tezgah, demlik
+│  │  ├─ room.js            dış manzara, duvar, pencere, tezgah
 │  │  ├─ cat.js             dükkan kedisi
+│  │  ├─ stove.js           demlik, ocak ve alev
 │  │  ├─ ingredients.js
 │  │  ├─ cups.js
 │  │  └─ customers.js
 │  ├─ objects/               canlı sahne nesneleri
 │  │  ├─ WindowView.js      yağmur, camdaki damlalar, ışıklar, yoldan geçen
 │  │  ├─ Cat.js
+│  │  ├─ Stove.js           ocak, demlik hareketi, buhar
 │  │  ├─ Cup.js             demleme, damlatma, boşaltma, buhar
 │  │  ├─ Shelf.js           kavanozlar
 │  │  ├─ Button.js          tezgah üstü düğmeler
@@ -133,7 +136,7 @@ Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) v
 - Küçük sprite'lar (kavanoz, yaprak, yüz): string dizisi piksel haritası + palet anahtarları.
 - Büyük yüzeyler (ahşap, duvar, gökyüzü): prosedürel dikdörtgen/dither.
 - Texture'lar Boot'ta bir kez üretilir; animasyon için az sayıda kare.
-- Müşteriler katmanlı: gövde + baş + saç/kulak + aksesuar + palet.
+- Müşteriler (insan) katmanlı: gövde + baş + saç + aksesuar + palet.
 - Fincan: sıvı rengi malzeme ağırlıklarından karışır; süt açar; limon dilimi, nane yaprağı, buz vb. üstte görünür; buhar parçacıkları.
 - Dikkat dağıtmama: düşük doygunluk ve kontrast, yanıp sönme yok, yavaş hareket, 30 FPS sınırı, "loşluk" ayarı.
 - Dış dünya detayları: yağmur, camda süzülen damla, sokak lambası, ara sıra şemsiyeli yolcu, kuş, kedi.
@@ -236,3 +239,5 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Plan onaylandı (360x480, sistem fontu, kedili karışık müşteriler, İngilizce oyun, görsel fincan çeşitleri). Adım 0 yapıldı.
 - 2026-12-05: Adım 1 yapıldı, headless tarayıcıda kontrol edildi.
 - 2026-12-05: Adım 2 yapıldı; `node --test` 7/7, headless tarayıcıda kontrol edildi. Kedinin kuyruk karesi düzeltildi.
+- 2026-12-05: Kullanıcı isteğiyle demlik ocağa taşındı; müşteriler yalnızca insan olacak.
+- 2026-12-05: Demlik fincanla orantılı olacak şekilde büyütüldü (41x28), çizimi `art/stove.js`'e taşındı.

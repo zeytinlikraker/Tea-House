@@ -1,5 +1,6 @@
 import { buildRoomTextures } from '../art/room.js';
 import { buildCatTextures } from '../art/cat.js';
+import { buildStoveTextures } from '../art/stove.js';
 import { buildIngredientTextures } from '../art/ingredients.js';
 
 export default class BootScene extends Phaser.Scene {
@@ -10,6 +11,7 @@ export default class BootScene extends Phaser.Scene {
   create() {
     buildRoomTextures(this);
     buildCatTextures(this);
+    buildStoveTextures(this);
     buildIngredientTextures(this);
     this.scene.start('TeaShopScene');
   }

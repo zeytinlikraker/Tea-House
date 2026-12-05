@@ -3,6 +3,7 @@ import { WIDTH, PX } from '../art/pixel.js';
 import { t } from '../i18n/index.js';
 import WindowView from '../objects/WindowView.js';
 import Cat from '../objects/Cat.js';
+import Stove from '../objects/Stove.js';
 import Cup from '../objects/Cup.js';
 import Shelf from '../objects/Shelf.js';
 import Button from '../objects/Button.js';
@@ -24,13 +25,13 @@ export default class TeaShopScene extends Phaser.Scene {
       color: C.cream,
     }).setOrigin(0.5).setDepth(11);
 
-    this.createTeapot();
     new Cat(this);
     this.createWorkbench();
   }
 
   createWorkbench() {
     const state = new GameState();
+    this.stove = new Stove(this);
     new Cup(this, state);
     const info = new InfoLine(this, state);
     this.shelf = new Shelf(this, state, {
@@ -50,25 +51,6 @@ export default class TeaShopScene extends Phaser.Scene {
     });
     empty.setEnabled(false);
     state.on('cup', () => empty.setEnabled(!isEmpty(state.cup)));
-  }
-
-  createTeapot() {
-    this.sillTeapot = this.add.image(134 * PX, 126 * PX, 'teapot').setOrigin(0, 1).setDepth(20);
-    this.time.addEvent({
-      delay: 900,
-      loop: true,
-      callback: () => {
-        const steam = this.add.image(136 * PX, 115 * PX, 'dot').setDepth(21).setAlpha(0.5);
-        this.tweens.add({
-          targets: steam,
-          x: steam.x + Phaser.Math.Between(-10, 4),
-          y: steam.y - 30,
-          alpha: 0,
-          duration: 2800,
-          onComplete: () => steam.destroy(),
-        });
-      },
-    });
   }
 
   update(time, delta) {

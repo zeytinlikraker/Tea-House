@@ -5,11 +5,12 @@ import { getCup } from '../data/cups.js';
 import { liquidColor, mixColors, WATER_COLOR } from '../systems/brew.js';
 
 const CENTER = 90;
-const BOTTOM = 188;
+const BOTTOM = 191;
 const LEFT = CENTER - CUP_SIZE.w / 2;
 const TOP = BOTTOM - CUP_SIZE.h;
-const SPOUT = { x: 95, y: 154 };
+const SPOUT = { x: 97, y: 158 };
 const POUR_MS = 1300;
+const POUR_ANGLE = -22;
 
 export default class Cup {
   constructor(scene, state) {
@@ -21,9 +22,6 @@ export default class Cup {
     this.canvas = makeTexture(scene, 'cup_view', CUP_SIZE.w, CUP_SIZE.h, () => {});
     scene.add.image(LEFT * PX, TOP * PX, 'cup_view').setOrigin(0).setDepth(32);
     this.stream = scene.add.graphics().setDepth(41);
-    this.kettle = scene.add.image(SPOUT.x * PX, SPOUT.y * PX, 'teapot')
-      .setOrigin(1 / 22, 5 / 15).setAngle(-24).setDepth(42).setVisible(false);
-
     scene.time.addEvent({ delay: 420, loop: true, callback: () => this.steam() });
     state.on('cup', (change) => this.onChange(change));
     this.draw();
@@ -89,23 +87,28 @@ export default class Cup {
       this.refresh();
       return;
     }
+    this.stopPouring();
+    this.scene.stove.flyTo(SPOUT, POUR_ANGLE, () => this.fill());
+  }
+
+  fill() {
     const target = this.visibleColor();
+    if (!target) return;
     this.view.color = WATER_COLOR;
     this.view.additions = this.state.cup.additions.filter((id) => !this.inFlight.has(id));
-    this.setPouring(true);
     this.animateLevel(1, POUR_MS, (progress) => {
-      this.view.color = mixColors(WATER_COLOR, target, Math.min(1, progress * 1.4));
-      this.drawStream(mixColors(WATER_COLOR, target, 0.35));
+      this.view.color = mixColors(WATER_COLOR, this.visibleColor() ?? target, Math.min(1, progress * 1.4));
+      this.drawStream(mixColors(WATER_COLOR, this.visibleColor() ?? target, 0.35));
     }, () => {
-      this.setPouring(false);
+      this.stopPouring();
+      this.scene.stove.goHome();
       this.refresh();
     });
   }
 
-  setPouring(active) {
-    this.kettle.setVisible(active);
-    this.scene.sillTeapot.setVisible(!active);
-    if (!active) this.stream.clear();
+  stopPouring() {
+    this.pourTween?.stop();
+    this.stream.clear();
   }
 
   drawStream(color) {
@@ -141,7 +144,8 @@ export default class Cup {
 
   drain() {
     this.colorTween?.stop();
-    this.setPouring(false);
+    this.stopPouring();
+    this.scene.stove.goHome();
     this.view.additions = [];
     this.animateLevel(0, 450, null, () => {
       this.view.color = null;

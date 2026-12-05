@@ -132,35 +132,17 @@ function drawCounter({ rect }) {
     rect(2, y + 1, ART_WIDTH - 4, 2, C.wood);
   }
 
-  rect(59, 160, 62, 30, C.matShade);
-  rect(60, 160, 60, 28, C.mat);
+  rect(59, 163, 62, 28, C.matShade);
+  rect(60, 163, 60, 26, C.mat);
   for (let x = 62; x < 118; x += 4) {
-    rect(x, 162, 2, 1, C.cream);
-    rect(x, 185, 2, 1, C.cream);
+    rect(x, 165, 2, 1, C.cream);
+    rect(x, 186, 2, 1, C.cream);
   }
 }
 
 function drawInfoPlaque({ rect }) {
   rect(7, 137, ART_WIDTH - 14, 12, C.woodDeep);
   rect(8, 138, ART_WIDTH - 16, 10, C.ink);
-}
-
-function drawTeapot({ rect, shape }) {
-  const body = new Map();
-  for (let y = 4; y <= 13; y++) {
-    const inset = y === 4 || y === 13 ? 3 : y === 5 || y === 12 ? 1 : 0;
-    for (let x = 4 + inset; x <= 17 - inset; x++) body.set(`${x},${y}`, [x, y]);
-  }
-  const toPixels = (points) => new Map(points.map(([x, y]) => [`${x},${y}`, [x, y]]));
-  const handle = [[18, 6], [19, 6], [20, 7], [20, 8], [20, 9], [20, 10], [19, 11], [18, 11]];
-  const spout = [[1, 5], [2, 5], [2, 6], [3, 6], [2, 7], [3, 7], [3, 8], [3, 9], [4, 8], [4, 9]];
-  shape(toPixels(handle), C.teapotLight, C.catLine);
-  shape(toPixels(spout), C.teapot, C.catLine);
-  shape(body, C.teapot, C.catLine);
-  rect(5, 11, 12, 2, C.teapotShade);
-  rect(6, 6, 3, 2, C.teapotLight);
-  rect(7, 2, 8, 2, C.teapotShade);
-  rect(10, 0, 2, 2, C.catLine);
 }
 
 export function buildRoomTextures(scene) {
@@ -174,7 +156,6 @@ export function buildRoomTextures(scene) {
     drawCounter(p);
     drawInfoPlaque(p);
   });
-  makeTexture(scene, 'teapot', 22, 15, drawTeapot);
   makeTexture(scene, 'city_light', 3, 4, ({ rect }) => rect(0, 0, 3, 4, C.cityWindow));
   makeTexture(scene, 'dot', 1, 1, ({ rect }) => rect(0, 0, 1, 1, C.cream));
 
