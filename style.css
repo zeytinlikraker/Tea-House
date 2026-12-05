@@ -29,3 +29,69 @@ body {
   user-select: none;
   touch-action: manipulation;
 }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 12, 20, 0.55);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.panel {
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #3d2f35;
+  border: 3px solid #7d5a47;
+  box-shadow: 0 0 0 3px #2a2030;
+  color: #e8dcc2;
+  font-size: 13px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  text-align: center;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting input {
+  accent-color: #c9a45c;
+}
+
+.setting-range input {
+  width: 55%;
+}
+
+.setting-checkbox input {
+  width: 16px;
+  height: 16px;
+}
+
+.panel button {
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: #63453a;
+  border: 2px solid #4a2f2d;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #7d5a47;
+}

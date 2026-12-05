@@ -14,6 +14,8 @@ new Phaser.Game({
   backgroundColor: PALETTE.night,
   pixelArt: true,
   fps: { limit: 30 },
+  audio: { noAudio: true },
+  input: { windowEvents: false },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

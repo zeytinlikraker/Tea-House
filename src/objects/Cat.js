@@ -55,6 +55,8 @@ export default class Cat {
   pet() {
     if (this.busy) return;
     this.play([['awake', 900], ['happy', 1800]]);
+    this.scene.audio.play('meow');
+    this.scene.time.delayedCall(600, () => this.scene.audio.play('purr', 2.1));
     this.float(this.scene.add.image((LEFT + 14) * PX, (BOTTOM - 22) * PX, 'heart'), 1600);
   }
 

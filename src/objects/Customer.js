@@ -33,6 +33,9 @@ export default class Customer {
 
     state.on('visit', (visit) => this.onVisit(visit));
     state.on('hint', () => this.showWish());
+    state.on('autoInvite', () => {
+      if (!this.state.visit) this.invite(FIRST_ARRIVAL);
+    });
     scene.time.addEvent({ delay: 3400, loop: true, callback: () => this.blink() });
     this.invite(FIRST_ARRIVAL);
   }
@@ -159,6 +162,7 @@ export default class Customer {
       yoyo: true,
       delay: 300,
       onStart: () => this.face('idle'),
+      onYoyo: () => this.scene.audio.play('sip'),
       onUpdate: (tween) => {
         this.follow();
         this.face(this.cup.y < (MOUTH.y + 4) * PX ? 'sip' : 'idle');

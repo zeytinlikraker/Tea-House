@@ -64,4 +64,13 @@ export default {
   'reaction.different.1': 'Not what I pictured, but I like it!',
   'reaction.different.2': 'Huh, an interesting blend.',
   'reaction.different.3': 'A little surprise. Why not?',
+
+  'ui.close': 'Close',
+  'settings.title': 'Settings',
+  'settings.master': 'Volume',
+  'settings.ambience': 'Rain',
+  'settings.effects': 'Effects',
+  'settings.dim': 'Dim screen',
+  'settings.muted': 'Mute (M)',
+  'settings.autoInvite': 'Guests come on their own',
 };

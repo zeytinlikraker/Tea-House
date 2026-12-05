@@ -10,7 +10,12 @@ import Button from '../objects/Button.js';
 import InfoLine from '../objects/InfoLine.js';
 import CoinCounter from '../objects/CoinCounter.js';
 import Customer from '../objects/Customer.js';
+import HudControls from '../objects/HudControls.js';
+import SettingsPanel from '../ui/SettingsPanel.js';
+import AudioManager from '../audio/AudioManager.js';
+import { wireSounds } from '../audio/wireSounds.js';
 import GameState from '../core/GameState.js';
+import Settings from '../core/Settings.js';
 import { isEmpty } from '../systems/brew.js';
 
 export default class TeaShopScene extends Phaser.Scene {
@@ -19,6 +24,9 @@ export default class TeaShopScene extends Phaser.Scene {
   }
 
   create() {
+    this.settings = new Settings();
+    this.audio = new AudioManager(this.settings);
+    this.audio.listen();
     this.windowView = new WindowView(this);
     this.add.image(0, 0, 'room').setOrigin(0).setDepth(10);
     this.add.text(WIDTH / 2, 10 * PX, t('game.title'), {
@@ -33,6 +41,11 @@ export default class TeaShopScene extends Phaser.Scene {
 
   createWorkbench() {
     const state = new GameState();
+    state.autoInvite = this.settings.get('autoInvite');
+    wireSounds(state, this.audio);
+    this.settings.onChange((key, value) => {
+      if (key === 'autoInvite') state.setAutoInvite(value);
+    });
     this.stove = new Stove(this);
     new Cup(this, state);
     const info = new InfoLine(this, state);
@@ -47,6 +60,7 @@ export default class TeaShopScene extends Phaser.Scene {
     this.createButtons(state, info);
     new CoinCounter(this, state);
     new Customer(this, state);
+    new HudControls(this, this.settings, new SettingsPanel(this.settings));
   }
 
   createButtons(state, info) {

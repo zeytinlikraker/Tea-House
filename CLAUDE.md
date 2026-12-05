@@ -6,8 +6,8 @@ Depo: https://github.com/zeytinlikraker/Tea-House
 Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 
 ## Durum
-- Aşama: Adım 3 tamam (6 insan müşteri, 7 istek, ipucu, servis, tepki, bahşiş). Para henüz kaydedilmiyor.
-- Sıradaki adım: Adım 4 (sesler ve ses ayarları)
+- Aşama: Adım 4 tamam (yağmur ve efekt sesleri, ayar paneli, loşluk). Para ve karışımlar henüz kaydedilmiyor.
+- Sıradaki adım: Adım 5 (tarif defteri ve kayıt)
 
 ## Çalışma kuralları
 - Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
@@ -36,6 +36,12 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - Müşteri pervazın sağında durur (x 125), alt kenarı 134 (bilgi barının üst kenarı); konuşma balonu pencerenin üstünde.
 - Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği 18; en fazla 6 baz + 5 ekstra ve 9 aroma sığacak şekilde Adım 6'da kontrol edilmeli (üst rafta yuva 16'ya inebilir).
 - Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
+
+## Ses notları
+- Efektler `audio/sfx.js` içinde `(ctx, out, zaman)` fonksiyonlarıdır; `OfflineAudioContext` ile ölçülebilir. Yeni ses: oraya ekle, `audio.play(ad)`.
+- Tarayıcı kuralı gereği ses ilk tıklama/tuştan sonra başlar. Sekme gizlenince durur.
+- Varsayılanlar: ana 0.7, yağmur 0.55, efekt 0.65. Müzik yok.
+- Phaser'ın kendi sesi kapalı (`noAudio`); `input.windowEvents: false` HTML panel tıklamalarının sahneye geçmesini önler.
 
 ## Dil desteği
 - Oyuncuya görünen her metin `src/i18n/en.js` içinde anahtarla tutulur, `t(key, params)` ile okunur.
@@ -75,6 +81,7 @@ Tea House/
 │  │  └─ upgrades.js
 │  ├─ core/
 │  │  ├─ GameState.js        tek doğruluk kaynağı + olaylar
+│  │  ├─ Settings.js         `cay_evi_settings`
 │  │  └─ SaveManager.js
 │  ├─ systems/               Phaser ve DOM bilmez, test edilebilir
 │  │  ├─ brew.js             fincan işlemleri, profil, renk, tarif anahtarı
@@ -90,6 +97,7 @@ Tea House/
 │  │  ├─ room.js            dış manzara, duvar, pencere, tezgah
 │  │  ├─ cat.js             dükkan kedisi
 │  │  ├─ stove.js           demlik, ocak ve alev
+│  │  ├─ icons.js           ses ve ayar simgeleri
 │  │  ├─ ingredients.js
 │  │  ├─ cups.js
 │  │  └─ customers.js
@@ -105,19 +113,22 @@ Tea House/
 │  │  ├─ Arms.js            fincanı tutan kollar ve eller
 │  │  ├─ SpeechBubble.js
 │  │  ├─ CoinCounter.js
+│  │  ├─ HudControls.js     ses ve ayar düğmeleri, M tuşu, loşluk
 │  │  └─ Customer.js
 │  ├─ audio/
-│  │  ├─ AudioManager.js     kanallar, ses ayarları
+│  │  ├─ AudioManager.js     kanallar, ses seviyeleri, ilk dokunuşta açılış
+│  │  ├─ synth.js            ortak ses yardımcıları
+│  │  ├─ wireSounds.js       oyun olayları -> ses
 │  │  ├─ sfx.js
 │  │  └─ ambience.js
 │  └─ ui/                    HTML panelleri
-│     ├─ Hud.js
 │     ├─ Notebook.js
 │     ├─ Shop.js
-│     └─ Settings.js
+│     └─ SettingsPanel.js
 └─ tests/
    ├─ brew.test.js           node --test
-   └─ visit.test.js
+   ├─ visit.test.js
+   └─ settings.test.js
 ```
 
 Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
@@ -207,7 +218,7 @@ cup = { base: null, additions: [] }
 - "Bir ipucu daha" ile ikinci, daha açık cümle istenebilir; bedelsiz.
 - Akış (`visit.phase`): yok → arriving → waiting (süresiz) → drinking → reacting → leaving → yok. Geçişler `GameState.advance(from)`; para `drinking` bitince eklenir.
 - İlk müşteri 2.5 sn sonra gelir. Tepki balonu 7 sn kalır, tıklanırsa müşteri hemen gider.
-- Ana düğme müşteri yokken `Ring bell`, varken `Serve`. `GameState.autoInvite` ayar paneline bağlanacak.
+- Ana düğme müşteri yokken `Ring bell`, varken `Serve`. `GameState.autoInvite` ayar panelindeki "Guests come on their own" seçeneğine bağlı.
 - Yeni müşteri: gidişten 10-25 sn sonra veya "Zili çal" ile. Ayardan yalnızca elle çağırma seçilebilir. Sıra yok.
 
 ## Puanlama / bahşiş
@@ -255,3 +266,5 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Bilgi barı ayrı katman yapıldı ve en üste alındı; müşteri barın üstünde bitiyor.
 - 2026-12-05: Müşteriler fincanı iki eliyle tutuyor (`objects/Arms.js`).
 - 2026-12-05: Depo public yapıldı; README'ye Play bölümü eklendi, Run locally kaldırıldı. Commit ve push kullanıcıda.
+- 2026-12-05: Adım 4 yapıldı; `node --test` 18/18, sesler OfflineAudioContext ile ölçüldü, panel headless tarayıcıda denendi. Kulakla dinleme kullanıcıda.
+- 2026-12-05: Kediye tıklayınca önce miyav, ardından mırlama.

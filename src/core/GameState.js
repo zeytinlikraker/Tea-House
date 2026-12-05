@@ -42,6 +42,12 @@ export default class GameState {
     this.emit('cup', { action: 'emptied', previous });
   }
 
+  setAutoInvite(enabled) {
+    if (this.autoInvite === enabled) return;
+    this.autoInvite = enabled;
+    this.emit('autoInvite', enabled);
+  }
+
   callCustomer(random = Math.random) {
     if (this.visit) return false;
     const choice = chooseVisit({

@@ -97,6 +97,7 @@ export default class Cup {
     if (!target) return;
     this.view.color = WATER_COLOR;
     this.view.additions = this.state.cup.additions.filter((id) => !this.inFlight.has(id));
+    this.stopPourSound = this.scene.audio.play('pour', POUR_MS / 1000);
     this.animateLevel(1, POUR_MS, (progress) => {
       this.view.color = mixColors(WATER_COLOR, this.visibleColor() ?? target, Math.min(1, progress * 1.4));
       this.drawStream(mixColors(WATER_COLOR, this.visibleColor() ?? target, 0.35));
@@ -109,6 +110,8 @@ export default class Cup {
 
   stopPouring() {
     this.pourTween?.stop();
+    this.stopPourSound?.();
+    this.stopPourSound = null;
     this.stream.clear();
   }
 
