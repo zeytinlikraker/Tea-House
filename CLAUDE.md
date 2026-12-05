@@ -2,6 +2,8 @@
 
 Arkada video/dizi izlerken yanda açık tutulan, rahatlatıcı, süre sınırı olmayan pixel art browser oyunu.
 Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
+Depo: https://github.com/zeytinlikraker/Tea-House
+Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 
 ## Durum
 - Aşama: Adım 3 tamam (6 insan müşteri, 7 istek, ipucu, servis, tepki, bahşiş). Para henüz kaydedilmiyor.
@@ -252,3 +254,4 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Adım 3 yapıldı; `node --test` 14/14, tam müşteri döngüsü headless tarayıcıda denendi.
 - 2026-12-05: Bilgi barı ayrı katman yapıldı ve en üste alındı; müşteri barın üstünde bitiyor.
 - 2026-12-05: Müşteriler fincanı iki eliyle tutuyor (`objects/Arms.js`).
+- 2026-12-05: Depo public yapıldı; README'ye Play bölümü eklendi, Run locally kaldırıldı. Commit ve push kullanıcıda.
