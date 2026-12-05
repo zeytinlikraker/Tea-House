@@ -5,7 +5,8 @@ import { element } from './dom.js';
 import Overlay from './Overlay.js';
 
 const TEST_COINS = 150;
-const isLocal = () => ['localhost', '127.0.0.1', '[::1]', '[::]'].includes(location.hostname);
+const testMode = () => ['localhost', '127.0.0.1', '[::1]', '[::]'].includes(location.hostname)
+  || new URLSearchParams(location.search).has('test');
 
 const itemName = ({ kind, id }) => t(kind === 'ingredient' ? `ingredient.${id}` : `item.${id}`);
 
@@ -36,7 +37,7 @@ export default class Shop extends Overlay {
     ]);
     this.body.replaceChildren(
       element('p', { className: 'shop-coins', textContent: t('shop.coins', { coins: this.state.coins }) }),
-      ...(isLocal() ? [this.testButton()] : []),
+      ...(testMode() ? [this.testButton()] : []),
       ...sections,
     );
     this.body.scrollTop = scroll;

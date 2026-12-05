@@ -306,3 +306,4 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Adım 6 yapıldı; `node --test` 34/34, her şey headless tarayıcıda satın alınıp fincanlar, kedi eşyaları ve servis denendi.
 - 2026-12-05: Dükkan paneli kullanıcı isteğiyle iki sütuna alındı; kartın kendisi satın alma/kullanma düğmesi. Güncelleme sonrası boş ekran tarayıcı önbelleğinden çıktı (Shift+F5 çözdü); no-cache `serve.py` önerildi, onay bekliyor.
 - 2026-12-05: Geçici test düğmesi eklendi: dükkanda `+150 coins (test)`, yalnızca localhost'ta görünür (`ui/Shop.js` `testButton`, `GameState.addCoins`). Yayın öncesi (Adım 7) kaldırılacak.
+- 2026-12-06: Test düğmesi artık yayın linkinde de `?test` ekiyle görünüyor (`ui/Shop.js` `testMode`). Adım 7'de düğmeyle birlikte kaldırılacak.
