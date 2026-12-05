@@ -3,6 +3,7 @@ import { toNumber } from '../art/palette.js';
 import { CUSTOMER_SIZE } from '../art/customers.js';
 import { t } from '../i18n/index.js';
 import { getCustomer } from '../data/customers.js';
+import { getCup } from '../data/cups.js';
 import SpeechBubble from './SpeechBubble.js';
 import Arms from './Arms.js';
 
@@ -27,8 +28,8 @@ export default class Customer {
       .setInteractive({ useHandCursor: true });
     this.body.on('pointerdown', () => this.tap());
 
-    this.cup = scene.add.image(0, 0, 'held_cup').setDepth(45).setVisible(false);
-    this.tea = scene.add.image(0, 0, 'held_tea').setDepth(46).setVisible(false);
+    this.cup = scene.add.image(0, 0, 'held_cup_classic').setDepth(45).setVisible(false);
+    this.tea = scene.add.image(0, 0, 'held_tea_classic').setDepth(46).setVisible(false);
     this.arms = new Arms(scene, SEAT_X);
 
     state.on('visit', (visit) => this.onVisit(visit));
@@ -121,8 +122,10 @@ export default class Customer {
     this.body.y = FLOOR * PX;
     this.bubble.hide();
 
-    this.cup.setPosition(CUP_FROM.x * PX, CUP_FROM.y * PX).setScale(2).setVisible(true);
-    this.tea.setTint(toNumber(result.color)).setVisible(true);
+    this.style = getCup(this.state.cupStyle);
+    this.cup.setTexture(`held_cup_${this.style.id}`)
+      .setPosition(CUP_FROM.x * PX, CUP_FROM.y * PX).setScale(2).setVisible(true);
+    this.tea.setTexture(`held_tea_${this.style.id}`).setTint(toNumber(result.color)).setVisible(true);
     this.follow();
     this.scene.tweens.add({
       targets: this.cup,
@@ -142,10 +145,10 @@ export default class Customer {
 
   follow() {
     const { x, y, scale } = this.cup;
-    this.tea.setScale(scale).setPosition(x - PX * scale, y - 4 * PX * scale);
+    this.tea.setScale(scale).setPosition(x, y);
     if (this.holding) {
       const look = getCustomer(this.state.visit.customerId);
-      this.arms.hold(look, Math.round(x / PX), Math.round(y / PX));
+      this.arms.hold(look, Math.round(x / PX), Math.round(y / PX), this.style.narrow);
     }
   }
 

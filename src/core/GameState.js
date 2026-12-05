@@ -2,10 +2,12 @@ import { INGREDIENTS } from '../data/ingredients.js';
 import { CUSTOMERS } from '../data/customers.js';
 import { REQUESTS, getRequest } from '../data/requests.js';
 import { DEFAULT_CUP } from '../data/cups.js';
+import { DEFAULT_COAT } from '../data/upgrades.js';
 import { createCup, isEmpty, pickIngredient, liquidColor, recipeKey } from '../systems/brew.js';
 import { evaluate, tipFor } from '../systems/scoring.js';
 import { chooseVisit, nextPhase } from '../systems/customerFlow.js';
 import { record, rename, toggleFavorite } from '../systems/notebook.js';
+import { getItem, isOwned, purchase } from '../systems/shop.js';
 
 export default class GameState {
   constructor(save = null) {
@@ -13,6 +15,9 @@ export default class GameState {
     this.cup = createCup();
     this.cupStyle = save?.cupStyle ?? DEFAULT_CUP;
     this.unlocked = [...new Set([...starters, ...(save?.unlocked ?? [])])];
+    this.catCoat = save?.catCoat ?? DEFAULT_COAT;
+    this.owned = save?.owned ?? [];
+    this.hidden = save?.hidden ?? [];
     this.coins = save?.coins ?? 0;
     this.recipes = save?.recipes ?? {};
     this.visit = null;
@@ -124,6 +129,43 @@ export default class GameState {
     this.emit('recipes', 'favorite');
   }
 
+  isOwned(id) {
+    const item = getItem(id);
+    return Boolean(item) && isOwned(item, this);
+  }
+
+  hasDecor(id) {
+    return this.owned.includes(id) && !this.hidden.includes(id);
+  }
+
+  buy(id) {
+    const result = purchase(this, id);
+    if (!result.ok) return false;
+    const { item, ok, ...wallet } = result;
+    Object.assign(this, wallet);
+    this.select(item);
+    this.emit('shop', { action: 'bought', item });
+    return true;
+  }
+
+  use(id) {
+    if (!this.isOwned(id)) return false;
+    const item = getItem(id);
+    if (item.kind === 'ingredient') return false;
+    if (item.kind === 'decor') {
+      this.hidden = this.hidden.includes(id) ? this.hidden.filter((other) => other !== id) : [...this.hidden, id];
+    } else {
+      this.select(item);
+    }
+    this.emit('shop', { action: 'changed', item });
+    return true;
+  }
+
+  select({ kind, id }) {
+    if (kind === 'cup') this.cupStyle = id;
+    if (kind === 'coat') this.catCoat = id;
+  }
+
   snapshot() {
     const owed = this.visit?.phase === 'drinking' ? this.visit.result.tip : 0;
     return {
@@ -131,6 +173,9 @@ export default class GameState {
       unlocked: this.unlocked,
       recipes: this.recipes,
       cupStyle: this.cupStyle,
+      catCoat: this.catCoat,
+      owned: this.owned,
+      hidden: this.hidden,
     };
   }
 }

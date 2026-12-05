@@ -4,6 +4,8 @@ import { buildStoveTextures } from '../art/stove.js';
 import { buildIngredientTextures } from '../art/ingredients.js';
 import { buildCustomerTextures } from '../art/customers.js';
 import { buildIconTextures } from '../art/icons.js';
+import { buildCupTextures } from '../art/cups.js';
+import { buildDecorTextures } from '../art/decor.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -17,6 +19,8 @@ export default class BootScene extends Phaser.Scene {
     buildIngredientTextures(this);
     buildCustomerTextures(this);
     buildIconTextures(this);
+    buildCupTextures(this);
+    buildDecorTextures(this);
     this.scene.start('TeaShopScene');
   }
 }

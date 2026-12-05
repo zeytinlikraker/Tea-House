@@ -50,6 +50,19 @@ export const SFX = {
     tone(ctx, out, { at, frequency: 660, to: 440, duration: 0.06, peak: 0.07, type: 'triangle' });
   },
 
+  buy(ctx, out, at) {
+    notes(ctx, out, at, [[987, 0], [1318, 0.08], [1568, 0.16], [2093, 0.26]], { duration: 0.45, peak: 0.07, type: 'triangle' });
+  },
+
+  jingle(ctx, out, at) {
+    notes(ctx, out, at, [[3136, 0], [3520, 0.07], [3136, 0.15]], { duration: 0.25, peak: 0.035 });
+  },
+
+  tune(ctx, out, at) {
+    const melody = [[523, 0], [659, 0.35], [784, 0.7], [880, 1.05], [784, 1.55], [659, 1.9], [587, 2.25], [523, 2.75]];
+    notes(ctx, out, at, melody, { duration: 0.7, peak: 0.06, type: 'triangle', attack: 0.03 });
+  },
+
   meow(ctx, out, at) {
     const pitch = 0.92 + Math.random() * 0.18;
     const duration = 0.55;

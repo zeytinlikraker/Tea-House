@@ -6,8 +6,8 @@ Depo: https://github.com/zeytinlikraker/Tea-House
 Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 
 ## Durum
-- Aşama: Adım 5 tamam (tarif defteri, para ve ilerleme kaydı).
-- Sıradaki adım: Adım 6 (dükkan ve açılımlar). Kedi eşyaları (minder, tasma/zil, yumak, mama kabı, kedi renkleri) önerildi, kullanıcı henüz seçmedi.
+- Aşama: Adım 6 tamam (dükkan, yeni malzemeler, fincan çeşitleri, kedi eşyaları ve renkleri, süsler).
+- Sıradaki adım: Adım 7 (cozy detaylar, denge, README, GitHub Pages kontrolü).
 
 ## Çalışma kuralları
 - Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
@@ -22,7 +22,8 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - Müşteriler yalnızca insan. Kedi müşteri olmaz; dükkanın kedisi pervazda durur (kullanıcı kedileri çok seviyor).
 - Demlik pencere önünde durmaz; tezgahın sağındaki ocağın üstündedir, demlerken fincana gidip geri döner.
 - Oyun dili İngilizce, ileride başka diller eklenebilir.
-- Şimdilik tek fincan; ileride yalnızca görsel fark yaratan fincan çeşitleri.
+- Fincan çeşitleri yalnızca görsel fark yaratır.
+- Kedi eşyalarının hepsi istendi: minder, tasma/zil, yumak, mama kabı, kedi renkleri.
 
 ## Sahne notları
 - Çizim koordinatları sanat pikselidir (180x240); sahnede `PX` ile çarpılır.
@@ -34,7 +35,9 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 ## Tezgah düzeni (sanat pikseli)
 - 134-146 bilgi barı (her şeyin üstünde, derinlik 60-61); 150-192 tezgah üstü: örtü ve fincan ortada, ocak ve demlik sağda, düğmeler solda (üstte `Serve`/`Ring bell`, altta `Empty`).
 - Müşteri pervazın sağında durur (x 125), alt kenarı 134 (bilgi barının üst kenarı); konuşma balonu pencerenin üstünde.
-- Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği 18; en fazla 6 baz + 5 ekstra ve 9 aroma sığacak şekilde Adım 6'da kontrol edilmeli (üst rafta yuva 16'ya inebilir).
+- Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği en fazla 18, kalabalık rafta kendiliğinden daralır (6 baz + 5 ekstrada 15). Raf dolu; yeni malzeme eklenirse düzen yeniden düşünülmeli.
+- Pervaz (alt kenar 126): kedi x 20, minder x 18, yumak x 66, mama kabı x 81, radyo x 146. Saksı (137, 20) camın sağ üstünde, ışık zinciri perde borusunun altında.
+- HUD: para solda, defter x 40, dükkan x 56, tabela 65-115, ses x 148, ayar x 168.
 - Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
 
 ## Ses notları
@@ -50,9 +53,16 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - Dil seçimi `cay_evi_settings` içinde saklanır.
 
 ## Fincan çeşitleri
-- `data/cups.js`: `{ id, price, shape, colors }`; çizim `art/cups.js` içinde.
-- Seçili fincan oyun durumunda `cupStyle` olarak tutulur; sıvı ve süsleme her fincanda ortak çalışır (her fincan sıvı alanını tanımlar).
-- Puanlamaya etkisi yoktur. Adım 2'de tek fincan (`classic`), yenileri Adım 6'da dükkana eklenir.
+- `data/cups.js`: `{ id, price, shape, colors, narrow? }`; çizim `art/cups.js` içinde (tezgah fincanı, dükkan önizlemesi, müşterinin elindeki küçük hali ve çay rengi).
+- Şekiller: `classic`, `mug`, `tulip` (ince belli, sıvı camdan görünür), `cat`. Çeşitler: classic 0, blossom 60, mug 80, tulip 120, cat_mug 150.
+- Seçili fincan `cupStyle`. Puanlamaya etkisi yoktur.
+
+## Dükkan
+- `data/upgrades.js`: kedi renkleri (ginger 0, grey 70, cream 70, black 90, calico 120) ve süsler (yarn 35, collar 45, bowl 50, cushion 65, plant 55, lights 100, radio 130).
+- `systems/shop.js`: katalog, sahiplik, satın alma. Malzemeler `unlocked`, diğerleri `owned` listesinde; süsler `hidden` ile kaldırılıp geri konur.
+- Satın alınan fincan/renk hemen kullanılır. `shop` olayı `{ action: 'bought' | 'changed', item }`.
+- Etkileşimler: yumak yuvarlanır ve kedi bakar; mama kabı ve kedi tıklanınca sevilir; tasma takılıyken zil sesi; radyo kısa bir ezgi çalar. Buzlu içecekte buhar yok.
+- Her şeyin toplamı yaklaşık 2240 para (denge Adım 7'de).
 
 ## Teknoloji
 - Phaser 3.60 (CDN), vanilla HTML/CSS/JS, ES modules, build adımı yok
@@ -98,6 +108,7 @@ Tea House/
 │  │  ├─ room.js            dış manzara, duvar, pencere, tezgah
 │  │  ├─ cat.js             dükkan kedisi
 │  │  ├─ stove.js           demlik, ocak ve alev
+│  │  ├─ decor.js           pervaz eşyaları, saksı, ışıklar, radyo
 │  │  ├─ icons.js           ses ve ayar simgeleri
 │  │  ├─ ingredients.js
 │  │  ├─ cups.js
@@ -105,6 +116,7 @@ Tea House/
 │  ├─ objects/               canlı sahne nesneleri
 │  │  ├─ WindowView.js      yağmur, camdaki damlalar, ışıklar, yoldan geçen
 │  │  ├─ Cat.js
+│  │  ├─ Decor.js           süsler ve kedi eşyaları
 │  │  ├─ Stove.js           ocak, demlik hareketi, buhar
 │  │  ├─ Cup.js             demleme, damlatma, boşaltma, buhar
 │  │  ├─ Shelf.js           kavanozlar
@@ -132,7 +144,8 @@ Tea House/
    ├─ brew.test.js           node --test
    ├─ visit.test.js
    ├─ settings.test.js
-   └─ save.test.js
+   ├─ save.test.js
+   └─ shop.test.js
 ```
 
 Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
@@ -190,9 +203,22 @@ Etiketler: warm, fresh, sweet, calm, energizing, creamy, fruity, spicy, floral
 | Bal | ekstra | sweet 3, creamy 1 |
 | Süt | ekstra | creamy 3, sweet 1 |
 
-Açılacaklar: rooibos, beyaz çay, oolong, matcha; lavanta, zencefil, gül, elma, yasemin; buz, vanilya, krema.
+| Dükkandan | Tür | Etiketler | Fiyat |
+|---|---|---|---|
+| Rooibos | baz | warm 2, sweet 1, calm 1 | 60 |
+| Beyaz çay | baz | calm 2, floral 1, fresh 1 | 90 |
+| Oolong | baz | warm 1, floral 1, energizing 1, creamy 1 | 120 |
+| Matcha | baz | energizing 3, creamy 1, fresh 1 | 160 |
+| Lavanta | aroma | calm 2, floral 3 | 30 |
+| Zencefil | aroma | spicy 2, warm 2, energizing 1 | 50 |
+| Elma | aroma | fruity 3, sweet 1, fresh 1 | 60 |
+| Gül | aroma | floral 3, sweet 1 | 80 |
+| Yasemin | aroma | floral 3, calm 1, fresh 1 | 90 |
+| Buz | ekstra | fresh 3 | 40 |
+| Vanilya | ekstra | sweet 2, creamy 2, warm 1 | 100 |
+| Krema | ekstra | creamy 3, warm 1 | 120 |
 
-Uyum bonusları: tarçın+bal warm+1, nane+limon fresh+1, papatya+bal calm+1.
+Uyum bonusları: tarçın+bal warm+1, nane+limon fresh+1, papatya+bal calm+1, elma+tarçın warm+1, gül+vanilya sweet+1, lavanta+süt calm+1.
 
 ## Fincan / demleme
 ```js
@@ -217,6 +243,8 @@ cup = { base: null, additions: [] }
 | sweet_treat | sweet 3, creamy 2 | |
 | garden | floral 2, calm 2 | |
 | spice | spicy 2, warm 3 | fresh |
+| orchard (dükkan sonrası) | fruity 4, sweet 2 | |
+| bouquet (dükkan sonrası) | floral 5 | spicy |
 
 - Yalnızca açık malzemelerle "tam" yapılabilen istekler sorulur (otomatik kontrol).
 - "Bir ipucu daha" ile ikinci, daha açık cümle istenebilir; bedelsiz.
@@ -242,12 +270,11 @@ cup = { base: null, additions: [] }
 - Kayda tıklamak fincanı o tarifle hazırlar.
 
 ## İlerleme
-- Para ile yeni malzeme (ilk açılım ~30, sonrakiler 60-200).
-- Süsler (yalnız görsel): saksı, ışık zinciri, radyo, yeni fincan çeşitleri (40-250).
+- Para ile dükkandan yeni malzeme, fincan, kedi eşyası ve süs alınır. Yeni istekler ancak malzemesi açılınca sorulur.
 
 ## Kayıt
-- `cay_evi_save` (version alanlı, para, açılanlar, defter, süsler, cupStyle), `cay_evi_settings` (ses, loşluk, müşteri çağırma, dil).
-- `coins`, `visit`, `recipes` olaylarında kaydedilir. İçecek içilirken sayfa kapanırsa bahşiş kayba uğramaz (`GameState.snapshot`).
+- `cay_evi_save` (version 2: para, açılanlar, defter, owned, hidden, cupStyle, catCoat; eski kayıt eksik alanlar varsayılanla açılır), `cay_evi_settings` (ses, loşluk, müşteri çağırma, dil).
+- `coins`, `visit`, `recipes`, `shop` olaylarında kaydedilir. İçecek içilirken sayfa kapanırsa bahşiş kayba uğramaz (`GameState.snapshot`).
 - Bozuk kayıt `cay_evi_save_backup` anahtarına kopyalanır, oyun sıfırdan açılır. Aktif müşteri ve fincan kaydedilmez.
 - Kayıt biçimi değişirse `VERSION` artırılıp `parseSave` içinde dönüştürülür.
 - Defter yalnızca servis edilen karışımları yazar; "suits" listesi tam isabet olan istekleri gösterir. Defter düğmesi sol üstte.
@@ -276,3 +303,5 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Adım 4 yapıldı; `node --test` 18/18, sesler OfflineAudioContext ile ölçüldü, panel headless tarayıcıda denendi. Kulakla dinleme kullanıcıda.
 - 2026-12-05: Kediye tıklayınca önce miyav, ardından mırlama.
 - 2026-12-05: Adım 5 yapıldı; `node --test` 27/27, defter, ad verme, favori, yeniden hazırlama ve sayfa yenileme headless tarayıcıda denendi.
+- 2026-12-05: Adım 6 yapıldı; `node --test` 34/34, her şey headless tarayıcıda satın alınıp fincanlar, kedi eşyaları ve servis denendi.
+- 2026-12-05: Dükkan paneli kullanıcı isteğiyle iki sütuna alındı; kartın kendisi satın alma/kullanma düğmesi. Güncelleme sonrası boş ekran tarayıcı önbelleğinden çıktı (Shift+F5 çözdü); no-cache `serve.py` önerildi, onay bekliyor.

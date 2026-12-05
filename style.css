@@ -176,3 +176,94 @@ body {
   align-self: flex-end;
   padding: 5px 10px;
 }
+
+.panel h3 {
+  flex-shrink: 0;
+  padding-bottom: 3px;
+  font-size: 13px;
+  color: #d9b86f;
+  border-bottom: 2px solid #5a3f33;
+}
+
+.shop-coins {
+  text-align: center;
+  color: #b7a79a;
+}
+
+.shop .panel {
+  width: min(440px, calc(100% - 8px));
+  padding: 12px;
+}
+
+.shop .panel-body {
+  gap: 8px;
+}
+
+.shop-grid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.panel .item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  font-size: 12px;
+  text-align: left;
+  background: #4a373a;
+  border-color: #5a3f33;
+}
+
+.panel .item:hover:enabled {
+  background: #63453a;
+}
+
+.panel .item:disabled {
+  cursor: default;
+  background: #33272f;
+}
+
+.panel .item.selected {
+  border-color: #c9a45c;
+}
+
+.panel .item.too-dear {
+  opacity: 0.55;
+}
+
+.item-picture {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.item-picture img {
+  max-width: 40px;
+  max-height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-note {
+  font-size: 10px;
+  color: #b7a79a;
+}
+
+.item-action {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #d9b86f;
+}

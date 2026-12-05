@@ -1,26 +1,42 @@
 import { PX } from '../art/pixel.js';
+import { catTexture } from '../art/cat.js';
 
 const LEFT = 20;
 const BOTTOM = 126;
+const CUSHION_LIFT = 3;
 
 export default class Cat {
-  constructor(scene) {
+  constructor(scene, state) {
     this.scene = scene;
+    this.state = state;
     this.busy = false;
     this.breathing = false;
-    this.sprite = scene.add.image(LEFT * PX, BOTTOM * PX, 'cat_rest')
+    this.frame = 'rest';
+    this.sprite = scene.add.image(LEFT * PX, BOTTOM * PX, catTexture(state.catCoat, false, 'rest'))
       .setOrigin(0, 1)
       .setDepth(20)
       .setInteractive({ useHandCursor: true });
     this.sprite.on('pointerdown', () => this.pet());
+    state.on('shop', () => this.dress());
+    this.dress();
 
     scene.time.addEvent({ delay: 1700, loop: true, callback: () => this.breathe() });
     scene.time.addEvent({ delay: 3200, loop: true, callback: () => this.floatZ() });
     this.scheduleTwitch();
   }
 
+  get bottom() {
+    return BOTTOM - (this.state.hasDecor('cushion') ? CUSHION_LIFT : 0);
+  }
+
+  dress() {
+    this.sprite.setY(this.bottom * PX);
+    this.show(this.frame);
+  }
+
   show(frame) {
-    this.sprite.setTexture(`cat_${frame}`);
+    this.frame = frame;
+    this.sprite.setTexture(catTexture(this.state.catCoat, this.state.hasDecor('collar'), frame));
   }
 
   breathe() {
@@ -55,14 +71,24 @@ export default class Cat {
   pet() {
     if (this.busy) return;
     this.play([['awake', 900], ['happy', 1800]]);
+    if (this.state.hasDecor('collar')) this.scene.audio.play('jingle');
     this.scene.audio.play('meow');
     this.scene.time.delayedCall(600, () => this.scene.audio.play('purr', 2.1));
-    this.float(this.scene.add.image((LEFT + 14) * PX, (BOTTOM - 22) * PX, 'heart'), 1600);
+    this.heart();
+  }
+
+  watch() {
+    if (this.busy) return;
+    this.play([['awake', 700], ['tailUp', 200], ['tailHigh', 500], ['awake', 700]]);
+  }
+
+  heart() {
+    this.float(this.scene.add.image((LEFT + 14) * PX, (this.bottom - 22) * PX, 'heart'), 1600);
   }
 
   floatZ() {
     if (this.busy) return;
-    const z = this.scene.add.text((LEFT + 4) * PX, (BOTTOM - 24) * PX, 'z', {
+    const z = this.scene.add.text((LEFT + 4) * PX, (this.bottom - 24) * PX, 'z', {
       fontFamily: 'ui-monospace, Consolas, monospace',
       fontSize: '12px',
       color: '#d9c8a9',

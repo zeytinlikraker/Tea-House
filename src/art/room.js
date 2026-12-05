@@ -99,11 +99,11 @@ function drawCurtain({ rect }, left) {
 }
 
 function drawSign({ rect }) {
-  rect(62, 0, 1, 4, C.wallTrim);
-  rect(117, 0, 1, 4, C.wallTrim);
-  rect(50, 3, 80, 14, C.frameDark);
-  rect(51, 4, 78, 12, C.frame);
-  rect(51, 4, 78, 1, C.frameLight);
+  rect(75, 0, 1, 4, C.wallTrim);
+  rect(104, 0, 1, 4, C.wallTrim);
+  rect(65, 3, 50, 14, C.frameDark);
+  rect(66, 4, 48, 12, C.frame);
+  rect(66, 4, 48, 1, C.frameLight);
 }
 
 function drawCurtainRod({ rect }) {

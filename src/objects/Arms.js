@@ -14,13 +14,13 @@ export default class Arms {
     this.hands = scene.add.graphics().setDepth(47);
   }
 
-  hold(look, cupX, cupY) {
+  hold(look, cupX, cupY, narrow = 0) {
     this.clear();
     const sleeve = mixColors(look.coat, C.ink, 0.12);
     const raised = Math.max(0, REST_CUP_Y - cupY);
     const hands = [
-      { side: -1, x: cupX + GRIP.left, thumb: 3 },
-      { side: 1, x: cupX + GRIP.right, thumb: -2 },
+      { side: -1, x: cupX + GRIP.left + narrow, thumb: 3 },
+      { side: 1, x: cupX + GRIP.right - narrow, thumb: -2 },
     ];
 
     for (const [color, size] of [[C.catLine, 8], [sleeve, 6]]) {

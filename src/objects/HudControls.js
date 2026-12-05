@@ -2,7 +2,7 @@ import { PALETTE as C, toNumber } from '../art/palette.js';
 import { PX, WIDTH, HEIGHT } from '../art/pixel.js';
 
 export default class HudControls {
-  constructor(scene, settings, { notebook, settingsPanel }) {
+  constructor(scene, settings, { notebook, shop, settingsPanel }) {
     const button = (x, texture, onClick) => {
       const back = scene.add.rectangle(x * PX, 10 * PX, 15 * PX, 13 * PX, toNumber(C.frame))
         .setStrokeStyle(PX, toNumber(C.catLine)).setDepth(30);
@@ -17,7 +17,8 @@ export default class HudControls {
     const toggleMute = () => settings.set('muted', !settings.get('muted'));
     const sound = button(148, 'sound_on', toggleMute);
     button(168, 'gear', () => settingsPanel.toggle());
-    button(41, 'book', () => notebook.toggle());
+    button(40, 'book', () => notebook.toggle());
+    button(56, 'shop', () => shop.toggle());
 
     const shade = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000).setOrigin(0).setDepth(100);
     const apply = () => {
@@ -29,8 +30,7 @@ export default class HudControls {
 
     window.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        notebook.close();
-        settingsPanel.close();
+        [notebook, shop, settingsPanel].forEach((panel) => panel.close());
         return;
       }
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.type === 'text') return;

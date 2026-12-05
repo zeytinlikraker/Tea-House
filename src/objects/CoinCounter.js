@@ -10,6 +10,7 @@ export default class CoinCounter {
       color: C.cream,
     }).setOrigin(0, 0.5).setDepth(30);
 
+    state.on('shop', () => text.setText(String(state.coins)));
     state.on('coins', (coins) => {
       text.setText(String(coins));
       const coin = scene.add.image(125 * PX, 100 * PX, 'coin').setDepth(52);

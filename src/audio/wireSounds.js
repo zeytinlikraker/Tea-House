@@ -9,5 +9,6 @@ export function wireSounds(state, audio) {
     if (visit?.phase === 'reacting') audio.play(visit.result.tier === 'perfect' ? 'delight' : 'tick');
   });
   state.on('hint', () => audio.play('tick'));
+  state.on('shop', ({ action }) => audio.play(action === 'bought' ? 'buy' : 'tick'));
   state.on('coins', () => audio.play('coin'));
 }

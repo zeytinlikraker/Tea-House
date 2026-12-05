@@ -147,16 +147,6 @@ export function buildCustomerTextures(scene) {
     }
   }
 
-  makeTexture(scene, 'held_cup', 15, 11, ({ rect }) => {
-    rect(1, 1, 11, 9, C.catLine);
-    rect(2, 2, 9, 7, '#e4d8c0');
-    rect(12, 3, 3, 5, C.catLine);
-    rect(12, 4, 2, 3, '#e4d8c0');
-    rect(2, 6, 9, 1, C.teapot);
-    rect(3, 10, 7, 1, C.catLine);
-  });
-  makeTexture(scene, 'held_tea', 9, 2, ({ rect }) => rect(0, 0, 9, 2, '#ffffff'));
-
   makeTexture(scene, 'coin', 7, 7, ({ rect }) => {
     rect(2, 0, 3, 7, C.catLine);
     rect(0, 2, 7, 3, C.catLine);

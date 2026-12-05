@@ -24,6 +24,7 @@ export default class Cup {
     this.stream = scene.add.graphics().setDepth(41);
     scene.time.addEvent({ delay: 420, loop: true, callback: () => this.steam() });
     state.on('cup', (change) => this.onChange(change));
+    state.on('shop', () => this.draw());
     this.draw();
   }
 
@@ -178,7 +179,8 @@ export default class Cup {
   }
 
   steam() {
-    if (!this.state.cup.base || this.view.level < 0.6) return;
+    const { base, additions } = this.state.cup;
+    if (!base || additions.includes('ice') || this.view.level < 0.6) return;
     const puff = this.scene.add.image((CENTER + Phaser.Math.Between(-7, 7)) * PX, (TOP + 11) * PX, 'dot')
       .setDepth(33).setAlpha(0.45);
     this.scene.tweens.add({

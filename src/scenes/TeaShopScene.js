@@ -13,12 +13,15 @@ import Customer from '../objects/Customer.js';
 import HudControls from '../objects/HudControls.js';
 import SettingsPanel from '../ui/SettingsPanel.js';
 import Notebook from '../ui/Notebook.js';
+import Shop from '../ui/Shop.js';
+import Decor from '../objects/Decor.js';
 import AudioManager from '../audio/AudioManager.js';
 import { wireSounds } from '../audio/wireSounds.js';
 import GameState from '../core/GameState.js';
 import Settings, { defaultStorage } from '../core/Settings.js';
 import SaveManager from '../core/SaveManager.js';
 import { isEmpty } from '../systems/brew.js';
+import { catTexture } from '../art/cat.js';
 
 export default class TeaShopScene extends Phaser.Scene {
   constructor() {
@@ -37,14 +40,14 @@ export default class TeaShopScene extends Phaser.Scene {
       color: C.cream,
     }).setOrigin(0.5).setDepth(11);
 
-    new Cat(this);
-    this.createWorkbench();
-  }
-
-  createWorkbench() {
     const saves = new SaveManager(defaultStorage());
     const state = new GameState(saves.load());
     saves.attach(state);
+    new Decor(this, state, new Cat(this, state));
+    this.createWorkbench(state);
+  }
+
+  createWorkbench(state) {
     state.autoInvite = this.settings.get('autoInvite');
     wireSounds(state, this.audio);
     this.settings.onChange((key, value) => {
@@ -66,11 +69,20 @@ export default class TeaShopScene extends Phaser.Scene {
     new Customer(this, state);
     new HudControls(this, this.settings, {
       notebook: new Notebook(state),
+      shop: new Shop(state, (item) => this.textures.getBase64(this.previewKey(state, item))),
       settingsPanel: new SettingsPanel(this.settings),
     });
     state.on('cup', ({ action }) => {
       if (action === 'prepared') info.showCup();
     });
+  }
+
+  previewKey(state, { kind, id }) {
+    if (kind === 'ingredient') return `jar_${id}`;
+    if (kind === 'cup') return `cup_preview_${id}`;
+    if (kind === 'coat') return catTexture(id, false, 'awake');
+    if (id === 'collar') return catTexture(state.catCoat, true, 'awake');
+    return `decor_${id}`;
   }
 
   createButtons(state, info) {

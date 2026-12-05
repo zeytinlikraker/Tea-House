@@ -1,12 +1,12 @@
 import { getIngredient } from '../data/ingredients.js';
 import { getRequest } from '../data/requests.js';
-import { CUPS } from '../data/cups.js';
 import { MAX_ADDITIONS, recipeKey } from '../systems/brew.js';
 import { NAME_LIMIT } from '../systems/notebook.js';
+import { getItem, isOwned } from '../systems/shop.js';
 
 export const SAVE_KEY = 'cay_evi_save';
 export const BACKUP_KEY = 'cay_evi_save_backup';
-export const VERSION = 1;
+export const VERSION = 2;
 
 const TIERS = ['different', 'good', 'perfect'];
 const count = (value, fallback = 0) => (Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback);
@@ -31,13 +31,24 @@ function readRecipe(saved) {
   };
 }
 
+const list = (value) => (Array.isArray(value) ? [...new Set(value)] : []);
+
 export function parseSave(data) {
   const recipes = Object.values(data?.recipes ?? {}).map(readRecipe).filter(Boolean);
+  const unlocked = list(data?.unlocked).filter(getIngredient);
+  const owned = list(data?.owned).filter((id) => getItem(id) && getItem(id).kind !== 'ingredient');
+  const chosen = (id, kind) => {
+    const item = getItem(id);
+    return item?.kind === kind && isOwned(item, { unlocked, owned }) ? id : null;
+  };
   return {
     coins: count(data?.coins),
-    unlocked: Array.isArray(data?.unlocked) ? data.unlocked.filter(getIngredient) : [],
+    unlocked,
+    owned,
+    hidden: list(data?.hidden).filter((id) => owned.includes(id)),
     recipes: Object.fromEntries(recipes.map((recipe) => [recipe.key, recipe])),
-    cupStyle: CUPS.some((cup) => cup.id === data?.cupStyle) ? data.cupStyle : null,
+    cupStyle: chosen(data?.cupStyle, 'cup'),
+    catCoat: chosen(data?.catCoat, 'coat'),
   };
 }
 
@@ -70,6 +81,6 @@ export default class SaveManager {
   }
 
   attach(state) {
-    for (const event of ['coins', 'recipes', 'visit']) state.on(event, () => this.save(state));
+    for (const event of ['coins', 'recipes', 'visit', 'shop']) state.on(event, () => this.save(state));
   }
 }
