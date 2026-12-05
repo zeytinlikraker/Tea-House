@@ -5,14 +5,16 @@ import { DEFAULT_CUP } from '../data/cups.js';
 import { createCup, isEmpty, pickIngredient, liquidColor, recipeKey } from '../systems/brew.js';
 import { evaluate, tipFor } from '../systems/scoring.js';
 import { chooseVisit, nextPhase } from '../systems/customerFlow.js';
+import { record, rename, toggleFavorite } from '../systems/notebook.js';
 
 export default class GameState {
-  constructor() {
+  constructor(save = null) {
+    const starters = INGREDIENTS.filter((ingredient) => ingredient.price === 0).map((ingredient) => ingredient.id);
     this.cup = createCup();
-    this.cupStyle = DEFAULT_CUP;
-    this.unlocked = INGREDIENTS.filter((ingredient) => ingredient.price === 0).map((ingredient) => ingredient.id);
-    this.coins = 0;
-    this.tried = new Set();
+    this.cupStyle = save?.cupStyle ?? DEFAULT_CUP;
+    this.unlocked = [...new Set([...starters, ...(save?.unlocked ?? [])])];
+    this.coins = save?.coins ?? 0;
+    this.recipes = save?.recipes ?? {};
     this.visit = null;
     this.previousVisit = null;
     this.autoInvite = true;
@@ -65,16 +67,15 @@ export default class GameState {
   advance(from) {
     if (this.visit?.phase !== from) return false;
     const phase = nextPhase(from);
-    if (from === 'drinking') {
-      this.coins += this.visit.result.tip;
-      this.emit('coins', this.coins);
-    }
+    const paid = from === 'drinking';
+    if (paid) this.coins += this.visit.result.tip;
     if (phase) {
       this.visit.phase = phase;
     } else {
       this.previousVisit = this.visit;
       this.visit = null;
     }
+    if (paid) this.emit('coins', this.coins);
     this.emit('visit', this.visit);
     return true;
   }
@@ -93,13 +94,43 @@ export default class GameState {
     if (!this.canServe()) return null;
     const served = this.cup;
     const key = recipeKey(served);
-    const isNew = !this.tried.has(key);
-    const tier = evaluate(served, getRequest(this.visit.requestId));
-    this.tried.add(key);
+    const isNew = !this.recipes[key];
+    const { requestId } = this.visit;
+    const tier = evaluate(served, getRequest(requestId));
+    this.recipes = record(this.recipes, { key, cup: served, tier, requestId, now: Date.now() });
     this.visit.result = { tier, isNew, key, tip: tipFor(tier, isNew), color: liquidColor(served) };
     this.cup = createCup();
     this.emit('cup', { action: 'served', previous: served });
     this.advance('waiting');
+    this.emit('recipes', 'served');
     return this.visit.result;
+  }
+
+  prepare(key) {
+    const recipe = this.recipes[key];
+    if (!recipe || ![recipe.base, ...recipe.additions].every((id) => this.unlocked.includes(id))) return false;
+    this.cup = { base: recipe.base, additions: [...recipe.additions] };
+    this.emit('cup', { action: 'prepared' });
+    return true;
+  }
+
+  renameRecipe(key, name) {
+    this.recipes = rename(this.recipes, key, name);
+    this.emit('recipes', 'renamed');
+  }
+
+  toggleFavorite(key) {
+    this.recipes = toggleFavorite(this.recipes, key);
+    this.emit('recipes', 'favorite');
+  }
+
+  snapshot() {
+    const owed = this.visit?.phase === 'drinking' ? this.visit.result.tip : 0;
+    return {
+      coins: this.coins + owed,
+      unlocked: this.unlocked,
+      recipes: this.recipes,
+      cupStyle: this.cupStyle,
+    };
   }
 }

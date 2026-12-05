@@ -6,8 +6,8 @@ Depo: https://github.com/zeytinlikraker/Tea-House
 Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 
 ## Durum
-- Aşama: Adım 4 tamam (yağmur ve efekt sesleri, ayar paneli, loşluk). Para ve karışımlar henüz kaydedilmiyor.
-- Sıradaki adım: Adım 5 (tarif defteri ve kayıt)
+- Aşama: Adım 5 tamam (tarif defteri, para ve ilerleme kaydı).
+- Sıradaki adım: Adım 6 (dükkan ve açılımlar). Kedi eşyaları (minder, tasma/zil, yumak, mama kabı, kedi renkleri) önerildi, kullanıcı henüz seçmedi.
 
 ## Çalışma kuralları
 - Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
@@ -82,11 +82,12 @@ Tea House/
 │  ├─ core/
 │  │  ├─ GameState.js        tek doğruluk kaynağı + olaylar
 │  │  ├─ Settings.js         `cay_evi_settings`
-│  │  └─ SaveManager.js
+│  │  └─ SaveManager.js      `cay_evi_save`, doğrulama, yedek
 │  ├─ systems/               Phaser ve DOM bilmez, test edilebilir
 │  │  ├─ brew.js             fincan işlemleri, profil, renk, tarif anahtarı
 │  │  ├─ scoring.js          eşleşme, bahşiş, istek yapılabilir mi
 │  │  ├─ customerFlow.js     müşteri/istek seçimi, aşama sırası
+│  │  ├─ notebook.js         defter kayıtları, ad, favori, sıralama
 │  │  └─ shop.js
 │  ├─ scenes/
 │  │  ├─ BootScene.js        texture üretimini çağırır
@@ -122,13 +123,16 @@ Tea House/
 │  │  ├─ sfx.js
 │  │  └─ ambience.js
 │  └─ ui/                    HTML panelleri
+│     ├─ dom.js
+│     ├─ Overlay.js         ortak panel (aynı anda tek panel)
 │     ├─ Notebook.js
 │     ├─ Shop.js
 │     └─ SettingsPanel.js
 └─ tests/
    ├─ brew.test.js           node --test
    ├─ visit.test.js
-   └─ settings.test.js
+   ├─ settings.test.js
+   └─ save.test.js
 ```
 
 Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
@@ -243,7 +247,10 @@ cup = { base: null, additions: [] }
 
 ## Kayıt
 - `cay_evi_save` (version alanlı, para, açılanlar, defter, süsler, cupStyle), `cay_evi_settings` (ses, loşluk, müşteri çağırma, dil).
-- Her önemli olayda kaydedilir.
+- `coins`, `visit`, `recipes` olaylarında kaydedilir. İçecek içilirken sayfa kapanırsa bahşiş kayba uğramaz (`GameState.snapshot`).
+- Bozuk kayıt `cay_evi_save_backup` anahtarına kopyalanır, oyun sıfırdan açılır. Aktif müşteri ve fincan kaydedilmez.
+- Kayıt biçimi değişirse `VERSION` artırılıp `parseSave` içinde dönüştürülür.
+- Defter yalnızca servis edilen karışımları yazar; "suits" listesi tam isabet olan istekleri gösterir. Defter düğmesi sol üstte.
 
 ## Yol haritası
 0. İskelet dosyalar, boş sahne, bu dosya
@@ -268,3 +275,4 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Depo public yapıldı; README'ye Play bölümü eklendi, Run locally kaldırıldı. Commit ve push kullanıcıda.
 - 2026-12-05: Adım 4 yapıldı; `node --test` 18/18, sesler OfflineAudioContext ile ölçüldü, panel headless tarayıcıda denendi. Kulakla dinleme kullanıcıda.
 - 2026-12-05: Kediye tıklayınca önce miyav, ardından mırlama.
+- 2026-12-05: Adım 5 yapıldı; `node --test` 27/27, defter, ad verme, favori, yeniden hazırlama ve sayfa yenileme headless tarayıcıda denendi.

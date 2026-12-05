@@ -12,10 +12,12 @@ import CoinCounter from '../objects/CoinCounter.js';
 import Customer from '../objects/Customer.js';
 import HudControls from '../objects/HudControls.js';
 import SettingsPanel from '../ui/SettingsPanel.js';
+import Notebook from '../ui/Notebook.js';
 import AudioManager from '../audio/AudioManager.js';
 import { wireSounds } from '../audio/wireSounds.js';
 import GameState from '../core/GameState.js';
-import Settings from '../core/Settings.js';
+import Settings, { defaultStorage } from '../core/Settings.js';
+import SaveManager from '../core/SaveManager.js';
 import { isEmpty } from '../systems/brew.js';
 
 export default class TeaShopScene extends Phaser.Scene {
@@ -40,7 +42,9 @@ export default class TeaShopScene extends Phaser.Scene {
   }
 
   createWorkbench() {
-    const state = new GameState();
+    const saves = new SaveManager(defaultStorage());
+    const state = new GameState(saves.load());
+    saves.attach(state);
     state.autoInvite = this.settings.get('autoInvite');
     wireSounds(state, this.audio);
     this.settings.onChange((key, value) => {
@@ -60,7 +64,13 @@ export default class TeaShopScene extends Phaser.Scene {
     this.createButtons(state, info);
     new CoinCounter(this, state);
     new Customer(this, state);
-    new HudControls(this, this.settings, new SettingsPanel(this.settings));
+    new HudControls(this, this.settings, {
+      notebook: new Notebook(state),
+      settingsPanel: new SettingsPanel(this.settings),
+    });
+    state.on('cup', ({ action }) => {
+      if (action === 'prepared') info.showCup();
+    });
   }
 
   createButtons(state, info) {

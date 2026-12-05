@@ -10,7 +10,7 @@ export const DEFAULTS = {
   language: 'en',
 };
 
-const defaultStorage = () => {
+export const defaultStorage = () => {
   try {
     return globalThis.localStorage ?? null;
   } catch {

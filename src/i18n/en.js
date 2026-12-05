@@ -73,4 +73,25 @@ export default {
   'settings.dim': 'Dim screen',
   'settings.muted': 'Mute (M)',
   'settings.autoInvite': 'Guests come on their own',
+
+  'notebook.title': 'Blend notebook',
+  'notebook.empty': 'Serve a cup and it will be written down here.',
+  'notebook.defaultName': '{tag} {base}',
+  'notebook.rename': 'Click to name this blend',
+  'notebook.favorite': 'Favorite',
+  'notebook.make': 'Make this',
+  'notebook.meta': 'served {count}× · best: {best}',
+  'notebook.suits': 'suits: {wishes}',
+
+  'tier.different': 'a surprise',
+  'tier.good': 'nice',
+  'tier.perfect': 'perfect',
+
+  'wish.warm_up': 'warming up',
+  'wish.refresh': 'refreshing',
+  'wish.unwind': 'unwinding',
+  'wish.wake_up': 'waking up',
+  'wish.sweet_treat': 'sweet treat',
+  'wish.garden': 'garden memories',
+  'wish.spice': 'a spicy kick',
 };

@@ -35,7 +35,8 @@ export default class Cup {
   }
 
   onChange({ action, id }) {
-    if (action === 'served') this.handOver();
+    if (action === 'prepared') this.remake();
+    else if (action === 'served') this.handOver();
     else if (action === 'emptied') this.drain();
     else if (action === 'base') this.pour();
     else if (action === 'added') this.drop(id);
@@ -159,9 +160,19 @@ export default class Cup {
   }
 
   handOver() {
+    this.clearView();
+    this.scene.stove.goHome();
+  }
+
+  remake() {
+    this.clearView();
+    this.inFlight.clear();
+    this.pour();
+  }
+
+  clearView() {
     this.colorTween?.stop();
     this.stopPouring();
-    this.scene.stove.goHome();
     this.view = { level: 0, color: null, additions: [] };
     this.draw();
   }

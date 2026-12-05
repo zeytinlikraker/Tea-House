@@ -1,16 +1,13 @@
 import { t } from '../i18n/index.js';
+import { element } from './dom.js';
+import Overlay from './Overlay.js';
 
 const SLIDERS = ['master', 'ambience', 'effects', 'dim'];
 const TOGGLES = ['muted', 'autoInvite'];
 
-const element = (tag, properties = {}, children = []) => {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-};
-
-export default class SettingsPanel {
-  constructor(settings, parent = document.getElementById('game-wrapper')) {
+export default class SettingsPanel extends Overlay {
+  constructor(settings) {
+    super(t('settings.title'));
     this.settings = settings;
     this.inputs = {};
 
@@ -32,40 +29,17 @@ export default class SettingsPanel {
       return row(key, input);
     });
 
-    const close = element('button', { type: 'button', textContent: t('ui.close') });
-    close.addEventListener('click', () => this.close());
-
-    this.root = element('div', { className: 'overlay', hidden: true }, [
-      element('div', { className: 'panel' }, [
-        element('h2', { textContent: t('settings.title') }),
-        ...sliders,
-        ...toggles,
-        close,
-      ]),
-    ]);
-    this.root.addEventListener('pointerdown', (event) => {
-      if (event.target === this.root) this.close();
-    });
-    parent.append(this.root);
-    settings.onChange(() => this.sync());
-    this.sync();
+    this.body.append(...sliders, ...toggles);
+    settings.onChange(() => this.render());
+    this.render();
   }
 
-  sync() {
+  render() {
     SLIDERS.forEach((key) => {
       this.inputs[key].value = Math.round(this.settings.get(key) * 100);
     });
     TOGGLES.forEach((key) => {
       this.inputs[key].checked = this.settings.get(key);
     });
-  }
-
-  toggle() {
-    this.root.hidden = !this.root.hidden;
-  }
-
-  close() {
-    this.root.hidden = true;
-    document.activeElement?.blur();
   }
 }

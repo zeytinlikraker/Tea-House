@@ -95,3 +95,84 @@ body {
 .panel button:hover {
   background: #7d5a47;
 }
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.panel h2,
+.panel > button {
+  flex-shrink: 0;
+}
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 5px;
+  padding: 8px;
+  background: #33272f;
+  border: 2px solid #5a3f33;
+  font-size: 12px;
+}
+
+.recipe-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e8dcc2;
+  border-radius: 50%;
+}
+
+.recipe-name {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  background: transparent;
+  border: 1px dashed transparent;
+}
+
+.recipe-name::placeholder {
+  color: #e8dcc2;
+}
+
+.recipe-name:hover,
+.recipe-name:focus {
+  border-color: #a9806a;
+  outline: none;
+}
+
+.recipe-tags {
+  color: #d9b86f;
+}
+
+.recipe-meta,
+.recipe-empty {
+  color: #b7a79a;
+}
+
+.panel .star {
+  padding: 0 6px;
+  font-size: 18px;
+  color: #d9b86f;
+  background: transparent;
+  border: none;
+}
+
+.panel .make {
+  align-self: flex-end;
+  padding: 5px 10px;
+}
