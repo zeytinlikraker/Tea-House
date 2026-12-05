@@ -1,0 +1,230 @@
+# Çay Evi (Tea House)
+
+Arkada video/dizi izlerken yanda açık tutulan, rahatlatıcı, süre sınırı olmayan pixel art browser oyunu.
+Referans: https://github.com/zeytinlikraker/kedi-tamagotchi
+
+## Durum
+- Aşama: Adım 1 tamam (oda, pencere, yağmur, tezgah, pervazda uyuyan kedi).
+- Sıradaki adım: Adım 2 (malzemeler, fincan, demleme, boşaltma)
+
+## Çalışma kuralları
+- Plan kesinleşmeden ve kullanıcı onaylamadan dosya değiştirilmez.
+- Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" ve "Günlük" güncellenir.
+- Gereksiz comment yazılmaz.
+- Harici görsel/ses asset'i yok. Her şey kodla üretilir.
+- Kullanıcıyla iletişim ve bu dosya Türkçe; oyun içi metinler ve kod tanımlayıcıları İngilizce.
+
+## Onaylanan kararlar
+- Ekran 360x480 dikey.
+- Web font yok, sistem fontu.
+- Müşteriler insan ve hayvan karışık; kediler mutlaka olsun.
+- Oyun dili İngilizce, ileride başka diller eklenebilir.
+- Şimdilik tek fincan; ileride yalnızca görsel fark yaratan fincan çeşitleri.
+
+## Sahne notları
+- Çizim koordinatları sanat pikselidir (180x240); sahnede `PX` ile çarpılır.
+- `outside` texture en altta, `room` texture üstte; camın olduğu alan saydamdır, dış dünyadaki hareketli şeyler böylece kendiliğinden kırpılır.
+- Derinlik: 0-4 dış dünya, 10-11 oda ve tabela, 20-21 pervazdaki nesneler.
+- Kedi baştan dükkandadır (pervazın solu). Tıklayınca gözünü açar, kalp çıkar; mırlama sesi Adım 4'te.
+- Müşteri için pencerenin orta/sağ kısmı, fincan için tezgahtaki yeşil örtü ayrıldı.
+
+## Dil desteği
+- Oyuncuya görünen her metin `src/i18n/en.js` içinde anahtarla tutulur, `t(key, params)` ile okunur.
+- `data/` dosyaları metin içermez, yalnız id; ad ve cümleler i18n anahtarlarından gelir (ör. `ingredient.mint.name`, `request.warm_up.line1`).
+- Yeni dil: yeni bir sözlük dosyası + `i18n/index.js` kaydı. Eksik anahtar İngilizceye düşer.
+- Dil seçimi `cay_evi_settings` içinde saklanır.
+
+## Fincan çeşitleri
+- `data/cups.js`: `{ id, price, shape, colors }`; çizim `art/cups.js` içinde.
+- Seçili fincan oyun durumunda `cupStyle` olarak tutulur; sıvı ve süsleme her fincanda ortak çalışır (her fincan sıvı alanını tanımlar).
+- Puanlamaya etkisi yoktur. Adım 2'de tek fincan (`classic`), yenileri Adım 6'da dükkana eklenir.
+
+## Teknoloji
+- Phaser 3.60 (CDN), vanilla HTML/CSS/JS, ES modules, build adımı yok
+- Web Audio API, LocalStorage
+- Yerelde çalıştırma: proje klasöründe `python -m http.server 8000` (veya `npx serve`)
+
+## Dosya yapısı
+```
+Tea House/
+├─ index.html
+├─ style.css
+├─ CLAUDE.md
+├─ README.md
+├─ .gitignore
+├─ package.json              sadece "type": "module" ve test komutu
+├─ src/
+│  ├─ main.js                Phaser config
+│  ├─ i18n/
+│  │  ├─ index.js            t()
+│  │  └─ en.js
+│  ├─ data/                  saf veri, mantık yok
+│  │  ├─ ingredients.js
+│  │  ├─ requests.js
+│  │  ├─ customers.js
+│  │  ├─ cups.js
+│  │  └─ upgrades.js
+│  ├─ core/
+│  │  ├─ GameState.js        tek doğruluk kaynağı + olaylar
+│  │  └─ SaveManager.js
+│  ├─ systems/               Phaser ve DOM bilmez, test edilebilir
+│  │  ├─ brew.js             karışım profili, renk, tarif anahtarı
+│  │  ├─ scoring.js          eşleşme ve bahşiş
+│  │  ├─ customerFlow.js     müşteri durum makinesi
+│  │  └─ shop.js
+│  ├─ scenes/
+│  │  ├─ BootScene.js        texture üretimini çağırır
+│  │  └─ TeaShopScene.js     sahneyi kurar, nesneleri bağlar
+│  ├─ art/                   piksel çizim kodu
+│  │  ├─ palette.js
+│  │  ├─ pixel.js            ortak yardımcılar
+│  │  ├─ room.js            dış manzara, duvar, pencere, tezgah, demlik
+│  │  ├─ cat.js             dükkan kedisi
+│  │  ├─ ingredients.js
+│  │  ├─ cups.js
+│  │  └─ customers.js
+│  ├─ objects/               canlı sahne nesneleri
+│  │  ├─ WindowView.js      yağmur, camdaki damlalar, ışıklar, yoldan geçen
+│  │  ├─ Cat.js
+│  │  ├─ Cup.js
+│  │  ├─ Shelf.js
+│  │  └─ Customer.js
+│  ├─ audio/
+│  │  ├─ AudioManager.js     kanallar, ses ayarları
+│  │  ├─ sfx.js
+│  │  └─ ambience.js
+│  └─ ui/                    HTML panelleri
+│     ├─ Hud.js
+│     ├─ Notebook.js
+│     ├─ Shop.js
+│     └─ Settings.js
+└─ tests/
+   └─ systems.test.js        node --test
+```
+
+Referanstan farkı: dev tek dosyalar (BootScene ~1700, GameScene ~1300 satır) ve `scenes/` altındaki kopya dosyalar tekrarlanmaz.
+
+## Ekran düzeni (360x480, dikey)
+```
+┌──────────────────────────┐
+│ para        defter dükkan ses │  HUD
+│ ┌──────────────────────┐ │
+│ │ pencere: yağmur,     │ │
+│ │ akşam ışığı          │ │
+│ └──────────────────────┘ │
+│    müşteri (pencere kenarında) │
+│══════════ tezgah ════════│
+│ [baz çay kavanozları]    │
+│       [ fincan ]         │
+│ [aroma / ekstra kutuları]│
+│  [Boşalt]      [Servis]  │
+└──────────────────────────┘
+```
+
+## Görsel yaklaşım
+- Sanat pikseli = 2x2 canvas pikseli; `pixelArt: true`, `Scale.FIT`.
+- Küçük sprite'lar (kavanoz, yaprak, yüz): string dizisi piksel haritası + palet anahtarları.
+- Büyük yüzeyler (ahşap, duvar, gökyüzü): prosedürel dikdörtgen/dither.
+- Texture'lar Boot'ta bir kez üretilir; animasyon için az sayıda kare.
+- Müşteriler katmanlı: gövde + baş + saç/kulak + aksesuar + palet.
+- Fincan: sıvı rengi malzeme ağırlıklarından karışır; süt açar; limon dilimi, nane yaprağı, buz vb. üstte görünür; buhar parçacıkları.
+- Dikkat dağıtmama: düşük doygunluk ve kontrast, yanıp sönme yok, yavaş hareket, 30 FPS sınırı, "loşluk" ayarı.
+- Dış dünya detayları: yağmur, camda süzülen damla, sokak lambası, ara sıra şemsiyeli yolcu, kuş, kedi.
+- Web font kullanılmaz (sistem fontu).
+- Dosyalar ihtiyaç duyulan adımda oluşturulur; boş taslak dosya tutulmaz.
+
+## Ses
+- Kanallar: ana, ortam (yağmur), efekt. Her biri kaydırıcılı; HUD'da tek tık sessiz, `M` kısayolu.
+- İlk açılışta düşük seviye; AudioContext ilk tıklamada başlar. Müzik yok (ileride, varsayılan kapalı).
+- Yağmur: döngülü gürültü + lowpass + rastgele damla tıkları.
+- Kapı zili: iki sine tını. Su: bandpass gürültü, frekansı yükselir. Fincan: kısa yüksek sine. Para: yumuşak iki nota.
+
+## Malzemeler
+```js
+{ id: 'mint', type: 'aroma', color: 0x8fbf7f, tint: 0.2,
+  tags: { fresh: 3, energizing: 1 }, garnish: 'leaf', price: 0 }
+```
+Etiketler: warm, fresh, sweet, calm, energizing, creamy, fruity, spicy, floral
+
+| Başlangıç | Tür | Etiketler |
+|---|---|---|
+| Siyah çay | baz | warm 2, energizing 2 |
+| Yeşil çay | baz | warm 1, fresh 1, calm 1 |
+| Nane | aroma | fresh 3, energizing 1 |
+| Limon | aroma | fresh 2, energizing 1, fruity 1 |
+| Tarçın | aroma | warm 2, spicy 3 |
+| Papatya | aroma | calm 3, floral 2 |
+| Bal | ekstra | sweet 3, creamy 1 |
+| Süt | ekstra | creamy 3, sweet 1 |
+
+Açılacaklar: rooibos, beyaz çay, oolong, matcha; lavanta, zencefil, gül, elma, yasemin; buz, vanilya, krema.
+
+Uyum bonusları: tarçın+bal warm+1, nane+limon fresh+1, papatya+bal calm+1.
+
+## Fincan / demleme
+```js
+cup = { base: null, additions: [] }
+```
+- 1 baz (başka baz seçilirse değişir) + en fazla 3 ek, her biri bir kez.
+- Durumlar: bos → demleniyor (kısa animasyon) → hazir → servis → bos.
+- Ek malzemeler her sırayla eklenebilir. Baz olmadan servis yok.
+- Boşaltma her an, bedelsiz. Stok sınırsız.
+
+## Müşteri ve istek
+```js
+{ id: 'warm_up', wants: { warm: 3, sweet: 2 }, avoid: [], lines: 2 }
+// en.js: 'request.warm_up.line1': 'Something to warm me up, with a sweet touch...'
+```
+| İstek | wants | avoid |
+|---|---|---|
+| warm_up | warm 3, sweet 2 | |
+| refresh | fresh 4 | spicy |
+| unwind | calm 3, creamy 2 | |
+| wake_up | energizing 3 | |
+| sweet_treat | sweet 3, creamy 2 | |
+| garden | floral 2, calm 2 | |
+| spice | spicy 2, warm 3 | fresh |
+
+- Yalnızca açık malzemelerle "tam" yapılabilen istekler sorulur (otomatik kontrol).
+- "Bir ipucu daha" ile ikinci, daha açık cümle istenebilir; bedelsiz.
+- Akış: yok → geliyor → bekliyor (süresiz) → içiyor → tepki + bahşiş → gidiyor → yok.
+- Yeni müşteri: gidişten 10-25 sn sonra veya "Zili çal" ile. Ayardan yalnızca elle çağırma seçilebilir. Sıra yok.
+
+## Puanlama / bahşiş
+- profil = baz + ek etiketleri + uyum bonusları
+- uyum = Σ min(profil[t], wants[t]) / Σ wants[t]
+- tam: uyum >= 0.9 ve avoid yok (avoid etiketi profilde >= 2 ise tetiklenir)
+- güzel: uyum >= 0.5
+- farklı: diğerleri
+- bahşiş: taban 8; farklı x1, güzel x1.4 (11), tam x2 (16); ilk kez denenen karışım +3
+- Ceza yok, bahşiş asla taban altına inmez.
+
+Örnek (warm_up): siyah+tarçın+bal → warm 5, sweet 3 → uyum 1.0, tam. yeşil+nane → warm 1 → uyum 0.2, farklı.
+
+## Tarif defteri
+- Anahtar: `baz|ek1+ek2` (ekler sıralı).
+- Kayıt: ad (değiştirilebilir), renk, profil, kaç kez yapıldı, en iyi sonuç, hangi isteklere uyduğu, favori.
+- Kayda tıklamak fincanı o tarifle hazırlar.
+
+## İlerleme
+- Para ile yeni malzeme (ilk açılım ~30, sonrakiler 60-200).
+- Süsler (yalnız görsel): saksı, ışık zinciri, radyo, yeni fincan çeşitleri (40-250).
+
+## Kayıt
+- `cay_evi_save` (version alanlı, para, açılanlar, defter, süsler, cupStyle), `cay_evi_settings` (ses, loşluk, müşteri çağırma, dil).
+- Her önemli olayda kaydedilir.
+
+## Yol haritası
+0. İskelet dosyalar, boş sahne, bu dosya
+1. Oda, pencere, tezgah çizimi + yağmur
+2. Malzemeler, fincan, demleme, boşaltma
+3. Müşteri, istek, servis, bahşiş + testler
+4. Sesler ve ses ayarları
+5. Tarif defteri ve kayıt
+6. Dükkan ve açılımlar
+7. Cozy detaylar, denge, README, GitHub Pages
+
+## Günlük
+- 2026-12-05: Referans proje incelendi, plan taslağı hazırlandı. `C:\dev\Tea House` içinde yalnızca .git, .gitattributes, LICENSE var.
+- 2026-12-05: Plan onaylandı (360x480, sistem fontu, kedili karışık müşteriler, İngilizce oyun, görsel fincan çeşitleri). Adım 0 yapıldı.
+- 2026-12-05: Adım 1 yapıldı, headless tarayıcıda kontrol edildi.
