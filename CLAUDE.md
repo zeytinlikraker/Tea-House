@@ -23,7 +23,7 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - Demlik pencere önünde durmaz; tezgahın sağındaki ocağın üstündedir, demlerken fincana gidip geri döner.
 - Oyun dili İngilizce, ileride başka diller eklenebilir.
 - Fincan çeşitleri yalnızca görsel fark yaratır.
-- Kedi eşyalarının hepsi istendi: minder, tasma/zil, yumak, mama kabı, kedi renkleri.
+- Kedi eşyalarının hepsi istendi: minder, yumak, mama kabı, kedi renkleri.
 
 ## Sahne notları
 - Çizim koordinatları sanat pikselidir (180x240); sahnede `PX` ile çarpılır.
@@ -36,7 +36,7 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - 134-146 bilgi barı (her şeyin üstünde, derinlik 60-61); 150-192 tezgah üstü: örtü ve fincan ortada, ocak ve demlik sağda, düğmeler solda (üstte `Serve`/`Ring bell`, altta `Empty`).
 - Müşteri pervazın sağında durur (x 125), alt kenarı 134 (bilgi barının üst kenarı); konuşma balonu pencerenin üstünde.
 - Raflar `SHELVES = [215, 237]`: üst raf bazlar + ekstralar, alt raf aromalar. Yuva genişliği en fazla 18, kalabalık rafta kendiliğinden daralır (6 baz + 5 ekstrada 15). Raf dolu; yeni malzeme eklenirse düzen yeniden düşünülmeli.
-- Pervaz (alt kenar 126): kedi x 20, minder x 18, yumak x 66, mama kabı x 81, radyo x 146. Saksı (137, 20) camın sağ üstünde, ışık zinciri perde borusunun altında.
+- Pervaz (alt kenar 126): kedi x 20, minder x 18, yumak x 62 (sadece süs), mama kabı x 81, radyo x 146. Saksı (137, 20) camın sağ üstünde, ışık zinciri perde borusunun altında.
 - HUD: para solda, defter x 40, dükkan x 56, tabela 65-115, ses x 148, ayar x 168.
 - Yeni malzeme: `data/ingredients.js` kaydı + `art/ingredients.js` ikonu + `art/cups.js` süslemesi + `en.js` adı.
 
@@ -58,10 +58,10 @@ Oyna (GitHub Pages, `main` kökü): https://zeytinlikraker.github.io/Tea-House/
 - Seçili fincan `cupStyle`. Puanlamaya etkisi yoktur.
 
 ## Dükkan
-- `data/upgrades.js`: kedi renkleri (ginger 0, grey 70, cream 70, black 90, calico 120) ve süsler (yarn 35, collar 45, bowl 50, cushion 65, plant 55, lights 100, radio 130).
+- `data/upgrades.js`: kedi renkleri (ginger 0, grey 70, cream 70, black 90, calico 120) ve süsler (yarn 35, bowl 50, cushion 65, plant 55, lights 100, radio 130).
 - `systems/shop.js`: katalog, sahiplik, satın alma. Malzemeler `unlocked`, diğerleri `owned` listesinde; süsler `hidden` ile kaldırılıp geri konur.
 - Satın alınan fincan/renk hemen kullanılır. `shop` olayı `{ action: 'bought' | 'changed', item }`.
-- Etkileşimler: yumak yuvarlanır ve kedi bakar; mama kabı ve kedi tıklanınca sevilir; tasma takılıyken zil sesi; radyo kısa bir ezgi çalar. Buzlu içecekte buhar yok.
+- Etkileşimler: mama kabı ve kedi tıklanınca sevilir; radyo kısa bir ezgi çalar. Buzlu içecekte buhar yok.
 - Her şeyin toplamı yaklaşık 2240 para (denge Adım 7'de).
 
 ## Teknoloji
@@ -307,3 +307,8 @@ cup = { base: null, additions: [] }
 - 2026-12-05: Dükkan paneli kullanıcı isteğiyle iki sütuna alındı; kartın kendisi satın alma/kullanma düğmesi. Güncelleme sonrası boş ekran tarayıcı önbelleğinden çıktı (Shift+F5 çözdü); no-cache `serve.py` önerildi, onay bekliyor.
 - 2026-12-05: Geçici test düğmesi eklendi: dükkanda `+150 coins (test)`, yalnızca localhost'ta görünür (`ui/Shop.js` `testButton`, `GameState.addCoins`). Yayın öncesi (Adım 7) kaldırılacak.
 - 2026-12-06: Test düğmesi artık yayın linkinde de `?test` ekiyle görünüyor (`ui/Shop.js` `testMode`). Adım 7'de düğmeyle birlikte kaldırılacak.
+- 2026-12-06: Tasma ve zil kullanıcı isteğiyle kaldırıldı (görsel oturmadı). Eski kayıttaki `collar` kaydı açılışta temizlenir. Sıradaki: gerçek saate göre manzara (plan onayı bekliyor).
+- 2026-12-06: Kedi canlandı: rastgele boşta hareketleri (kuyruk, kulak, gerinme, esneme, dışarı bakma); müşteri gelince başını kaldırıp bakar; yumak varsa 25-50 sn'de bir kuyruğuyla yumağa vurup yuvarlar (`Cat.idle/glance/batYarn`, yeni kareler `stretch`, `yawn`, `alert`). Yer değiştirme yapılmadı.
+- 2026-12-06: Yumak kuyruğa değecek kadar yaklaştırıldı (pervaz x 62); kedi kuyruğunu vurunca yumak sağa fırlayıp geri yuvarlanır (`Decor.roll(bump)`). (Sonra bu yumak vurma kaldırıldı, aşağıya bak.)
+- 2026-12-06: Kullanıcı isteğiyle yumak yuvarlama/kuyruk vurma kaldırıldı (yumak artık sabit süs). Müşteri solarak değil, sağ kenardan ekran dışından yürüyerek girip çıkıyor (`Customer.DOOR_X` 204, alpha yok).
+- 2026-12-06: Kullanıcı fikrini değiştirdi: müşteri girişte/çıkışta tekrar solarak yürüyor (alpha geri geldi, `DOOR_X` 168, süre 1500). Yumak yuvarlama kaldırılmış halde kalıyor.

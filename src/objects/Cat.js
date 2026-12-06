@@ -12,7 +12,7 @@ export default class Cat {
     this.busy = false;
     this.breathing = false;
     this.frame = 'rest';
-    this.sprite = scene.add.image(LEFT * PX, BOTTOM * PX, catTexture(state.catCoat, false, 'rest'))
+    this.sprite = scene.add.image(LEFT * PX, BOTTOM * PX, catTexture(state.catCoat, 'rest'))
       .setOrigin(0, 1)
       .setDepth(20)
       .setInteractive({ useHandCursor: true });
@@ -23,6 +23,9 @@ export default class Cat {
     scene.time.addEvent({ delay: 1700, loop: true, callback: () => this.breathe() });
     scene.time.addEvent({ delay: 3200, loop: true, callback: () => this.floatZ() });
     this.scheduleTwitch();
+    state.on('visit', () => {
+      if (state.visit?.phase === 'arriving') this.glance();
+    });
   }
 
   get bottom() {
@@ -36,7 +39,7 @@ export default class Cat {
 
   show(frame) {
     this.frame = frame;
-    this.sprite.setTexture(catTexture(this.state.catCoat, this.state.hasDecor('collar'), frame));
+    this.sprite.setTexture(catTexture(this.state.catCoat, frame));
   }
 
   breathe() {
@@ -59,27 +62,30 @@ export default class Cat {
 
   scheduleTwitch() {
     this.scene.time.delayedCall(Phaser.Math.Between(6000, 16000), () => {
-      if (!this.busy) {
-        this.play(Math.random() < 0.6
-          ? [['tailUp', 260], ['tailHigh', 500], ['tailUp', 260]]
-          : [['ear', 140], ['rest', 120], ['ear', 140]]);
-      }
+      if (!this.busy) this.idle();
       this.scheduleTwitch();
     });
+  }
+
+  idle() {
+    const roll = Math.random();
+    if (roll < 0.4) this.play([['tailUp', 260], ['tailHigh', 500], ['tailUp', 260]]);
+    else if (roll < 0.6) this.play([['ear', 140], ['rest', 120], ['ear', 140]]);
+    else if (roll < 0.8) this.play([['awake', 500], ['stretch', 2200], ['rest', 300], ['yawn', 1200]]);
+    else this.glance();
+  }
+
+  glance() {
+    if (this.busy) return;
+    this.play([['awake', 500], ['alert', 2800], ['awake', 600]]);
   }
 
   pet() {
     if (this.busy) return;
     this.play([['awake', 900], ['happy', 1800]]);
-    if (this.state.hasDecor('collar')) this.scene.audio.play('jingle');
     this.scene.audio.play('meow');
     this.scene.time.delayedCall(600, () => this.scene.audio.play('purr', 2.1));
     this.heart();
-  }
-
-  watch() {
-    if (this.busy) return;
-    this.play([['awake', 700], ['tailUp', 200], ['tailHigh', 500], ['awake', 700]]);
   }
 
   heart() {

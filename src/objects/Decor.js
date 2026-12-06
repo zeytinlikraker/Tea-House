@@ -3,7 +3,7 @@ import { toNumber } from '../art/palette.js';
 import { BULBS, WIRE } from '../art/decor.js';
 
 const SILL = 126;
-const YARN_X = 66;
+const YARN_X = 62;
 const BOWL_X = 81;
 const RADIO_X = 146;
 
@@ -19,7 +19,7 @@ export default class Decor {
 
     this.parts = {
       cushion: [sill('cushion', 18, 19, SILL + 1)],
-      yarn: [clickable(sill('yarn', YARN_X, 21), () => this.roll())],
+      yarn: [sill('yarn', YARN_X, 21)],
       bowl: [clickable(sill('bowl', BOWL_X, 21), () => this.feed())],
       radio: [clickable(sill('radio', RADIO_X, 21), () => this.tune())],
       plant: [scene.add.image(137 * PX, 20 * PX, 'decor_plant').setOrigin(0).setDepth(14)],
@@ -47,30 +47,6 @@ export default class Decor {
     for (const [id, objects] of Object.entries(this.parts)) {
       objects.forEach((object) => object.setVisible(state.hasDecor(id)));
     }
-  }
-
-  roll() {
-    const [yarn] = this.parts.yarn;
-    if (this.rolling) return;
-    this.rolling = true;
-    const progress = { x: YARN_X };
-    this.scene.tweens.add({
-      targets: progress,
-      x: YARN_X + 9,
-      duration: 700,
-      yoyo: true,
-      ease: 'Sine.inOut',
-      onUpdate: () => {
-        const x = Math.round(progress.x);
-        yarn.setX(x * PX).setFlipX(x % 4 < 2);
-      },
-      onComplete: () => {
-        yarn.setX(YARN_X * PX).setFlipX(false);
-        this.rolling = false;
-      },
-    });
-    this.scene.audio.play('plop');
-    this.cat.watch();
   }
 
   feed() {

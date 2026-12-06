@@ -137,7 +137,6 @@ export default {
   'item.tulip': 'Tulip glass',
   'item.cat_mug': 'Cat mug',
   'item.yarn': 'Ball of yarn',
-  'item.collar': 'Collar and bell',
   'item.bowl': 'Food bowl',
   'item.cushion': 'Soft cushion',
   'item.plant': 'Hanging plant',
@@ -149,8 +148,7 @@ export default {
   'item.coat_black': 'Black cat',
   'item.coat_calico': 'Calico cat',
 
-  'about.yarn': 'Tap it and watch.',
-  'about.collar': 'Jingles when petted.',
+  'about.yarn': 'Something to play with.',
   'about.bowl': 'Dinner is served.',
   'about.cushion': 'Naps get even better.',
   'about.plant': 'Some green by the window.',

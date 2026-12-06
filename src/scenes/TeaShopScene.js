@@ -80,8 +80,7 @@ export default class TeaShopScene extends Phaser.Scene {
   previewKey(state, { kind, id }) {
     if (kind === 'ingredient') return `jar_${id}`;
     if (kind === 'cup') return `cup_preview_${id}`;
-    if (kind === 'coat') return catTexture(id, false, 'awake');
-    if (id === 'collar') return catTexture(state.catCoat, true, 'awake');
+    if (kind === 'coat') return catTexture(id, 'awake');
     return `decor_${id}`;
   }
 

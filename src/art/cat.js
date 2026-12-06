@@ -14,7 +14,7 @@ const LOOKS = {
   coat_calico: { ...GINGER, fur: '#ece3d4', shade: '#d29363', light: '#f8f2e8', patch: '#5a4b50' },
 };
 
-export const catTexture = (coat, collar, frame) => `cat_${coat}${collar ? '_collar' : ''}_${frame}`;
+export const catTexture = (coat, frame) => `cat_${coat}_${frame}`;
 
 export const CAT_FRAMES = {
   rest: {},
@@ -24,6 +24,9 @@ export const CAT_FRAMES = {
   ear: { ear: 1 },
   awake: { eyes: 'open' },
   happy: { eyes: 'happy' },
+  stretch: { stretch: 1, head: [-2, 2], tail: 1 },
+  yawn: { mouth: 1 },
+  alert: { head: [0, -2], eyes: 'open', ear: 1 },
 };
 
 function triangle(tipX, tipY, height, lean) {
@@ -35,64 +38,69 @@ function triangle(tipX, tipY, height, lean) {
   return pixels;
 }
 
-function drawCat({ rect, shape }, look, collar, { breath = 0, tail = 0, ear = 0, eyes = 'closed' }) {
-  const body = ellipsePixels(25, 19 - breath / 2, 13, 8 + breath / 2, 25);
+function shifted(pixels, dx, dy) {
+  return new Map([...pixels.values()].map(([x, y]) => [`${x + dx},${y + dy}`, [x + dx, y + dy]]));
+}
+
+function drawCat(painter, look, pose) {
+  const { breath = 0, tail = 0, ear = 0, eyes = 'closed', stretch = 0, head: [hx, hy] = [0, 0], mouth = 0 } = pose;
+  const { shape } = painter;
+  const rect = (x, y, w, h, color) => painter.rect(x, y, w, h, color);
+  const body = stretch
+    ? ellipsePixels(26, 20, 15, 7, 25)
+    : ellipsePixels(25, 19 - breath / 2, 13, 8 + breath / 2, 25);
   shape(body, look.fur, look.line);
   if (look.patch) {
     shape(ellipsePixels(33, 17, 4, 3), look.patch);
     shape(ellipsePixels(20, 14, 3, 2), look.shade);
   }
-  for (const [x, h] of [[23, 4], [28, 5], [33, 4]]) rect(x, 12 - breath + (x === 33 ? 2 : 0), 2, h, look.shade);
+  for (const [x, h] of [[23, 4], [28, 5], [33, 4]]) rect(x, 12 - breath + stretch + (x === 33 ? 2 : 0), 2, h, look.shade);
   rect(36, 21, 2, 3, look.shade);
 
-  shape(triangle(6 - ear, 6 + ear, 6, 1), look.fur, look.line);
-  shape(triangle(18, 6, 6, 0), look.fur, look.line);
+  const hrect = (x, y, w, h, color) => rect(x + hx, y + hy, w, h, color);
+  const hshape = (pixels, fill, outline) => shape(shifted(pixels, hx, hy), fill, outline);
+  hshape(triangle(6 - ear, 6 + ear, 6, 1), look.fur, look.line);
+  hshape(triangle(18, 6, 6, 0), look.fur, look.line);
   const head = ellipsePixels(12, 17, 9, 7, 24);
-  shape(head, look.fur, look.line);
+  hshape(head, look.fur, look.line);
   if (look.patch) {
-    shape(ellipsePixels(17, 13, 3, 3), look.shade);
-    shape(ellipsePixels(7, 14, 3, 2), look.patch);
+    hshape(ellipsePixels(17, 13, 3, 3), look.shade);
+    hshape(ellipsePixels(7, 14, 3, 2), look.patch);
   }
-  rect(6 - ear, 9 + ear, 1, 2, look.pink);
-  rect(17, 9, 1, 2, look.pink);
-  rect(9, 11, 1, 3, look.shade);
-  rect(12, 11, 1, 4, look.shade);
-  rect(15, 11, 1, 3, look.shade);
-  shape(ellipsePixels(12, 21, 4, 2), look.light);
+  hrect(6 - ear, 9 + ear, 1, 2, look.pink);
+  hrect(17, 9, 1, 2, look.pink);
+  hrect(9, 11, 1, 3, look.shade);
+  hrect(12, 11, 1, 4, look.shade);
+  hrect(15, 11, 1, 3, look.shade);
+  hshape(ellipsePixels(12, 21, 4, 2), look.light);
 
   if (eyes === 'closed') {
     for (const x of [6, 15]) {
-      rect(x, 18, 1, 1, look.mark);
-      rect(x + 1, 19, 2, 1, look.mark);
-      rect(x + 3, 18, 1, 1, look.mark);
+      hrect(x, 18, 1, 1, look.mark);
+      hrect(x + 1, 19, 2, 1, look.mark);
+      hrect(x + 3, 18, 1, 1, look.mark);
     }
   } else if (eyes === 'happy') {
     for (const x of [6, 15]) {
-      rect(x, 19, 1, 1, look.mark);
-      rect(x + 1, 18, 2, 1, look.mark);
-      rect(x + 3, 19, 1, 1, look.mark);
+      hrect(x, 19, 1, 1, look.mark);
+      hrect(x + 1, 18, 2, 1, look.mark);
+      hrect(x + 3, 19, 1, 1, look.mark);
     }
   } else {
     for (const x of [7, 15]) {
-      rect(x, 17, 3, 3, C.catEye);
-      rect(x + 1, 17, 1, 3, C.catLine);
+      hrect(x, 17, 3, 3, C.catEye);
+      hrect(x + 1, 17, 1, 3, C.catLine);
     }
   }
-  rect(11, 20, 3, 1, look.pink);
-  rect(12, 21, 1, 1, look.mark);
-  rect(10, 22, 2, 1, look.mark);
-  rect(13, 22, 2, 1, look.mark);
+  hrect(11, 20, 3, 1, look.pink);
+  hrect(12, 21, 1, 1, look.mark);
+  hrect(10, 22, 2, 1, look.mark);
+  hrect(13, 22, 2, 1, look.mark);
   for (const x of [1, 20]) {
-    rect(x, 20, 3, 1, look.light);
-    rect(x, 22, 3, 1, look.light);
+    hrect(x, 20, 3, 1, look.light);
+    hrect(x, 22, 3, 1, look.light);
   }
-  if (collar) {
-    rect(7, 23, 11, 2, '#b8484f');
-    rect(11, 24, 3, 3, C.catLine);
-    rect(10, 25, 5, 1, C.catLine);
-    rect(11, 24, 3, 2, '#e6c35a');
-    rect(11, 24, 1, 1, '#f6e3a0');
-  }
+  if (mouth) hrect(10, 21, 5, 3, '#6a2f3c');
 
   const curve = [[39, 20], [38, 22], [36, 23.5], [33, 24], [30, 24], [27, 24], [24, 24]];
   const tailPixels = new Map();
@@ -108,11 +116,8 @@ function drawCat({ rect, shape }, look, collar, { breath = 0, tail = 0, ear = 0,
 
 export function buildCatTextures(scene) {
   for (const { id } of COATS) {
-    for (const collar of [false, true]) {
-      for (const [name, pose] of Object.entries(CAT_FRAMES)) {
-        makeTexture(scene, catTexture(id, collar, name), 43, 28,
-          (painter) => drawCat(painter, LOOKS[id], collar, pose));
-      }
+    for (const [name, pose] of Object.entries(CAT_FRAMES)) {
+      makeTexture(scene, catTexture(id, name), 43, 28, (painter) => drawCat(painter, LOOKS[id], pose));
     }
   }
   makeTexture(scene, 'heart', 7, 6, ({ rect }) => {

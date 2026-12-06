@@ -8,7 +8,6 @@ export const COATS = [
 
 export const DECOR = [
   { id: 'yarn', section: 'cat', price: 35 },
-  { id: 'collar', section: 'cat', price: 45 },
   { id: 'bowl', section: 'cat', price: 50 },
   { id: 'cushion', section: 'cat', price: 65 },
   { id: 'plant', section: 'decor', price: 55 },
