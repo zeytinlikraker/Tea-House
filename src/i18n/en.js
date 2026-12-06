@@ -90,6 +90,12 @@ export default {
   'settings.dim': 'Dim screen',
   'settings.muted': 'Mute (M)',
   'settings.autoInvite': 'Guests come on their own',
+  'settings.scenery': 'Window view',
+  'scenery.auto': 'Follow the clock',
+  'scenery.morning': 'Morning',
+  'scenery.day': 'Daytime',
+  'scenery.evening': 'Evening',
+  'scenery.night': 'Night',
 
   'notebook.title': 'Blend notebook',
   'notebook.empty': 'Serve a cup and it will be written down here.',

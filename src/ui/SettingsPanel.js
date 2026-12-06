@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.js';
 import { element } from './dom.js';
 import Overlay from './Overlay.js';
+import { SCENERY_OPTIONS } from '../systems/daytime.js';
 
 const SLIDERS = ['master', 'ambience', 'effects', 'dim'];
 const TOGGLES = ['muted', 'autoInvite'];
@@ -29,7 +30,11 @@ export default class SettingsPanel extends Overlay {
       return row(key, input);
     });
 
-    this.body.append(...sliders, ...toggles);
+    const scenery = element('select', {}, SCENERY_OPTIONS.map((value) =>
+      element('option', { value, textContent: t(`scenery.${value}`) })));
+    scenery.addEventListener('change', () => settings.set('scenery', scenery.value));
+
+    this.body.append(...sliders, ...toggles, row('scenery', scenery));
     settings.onChange(() => this.render());
     this.render();
   }
@@ -38,6 +43,7 @@ export default class SettingsPanel extends Overlay {
     SLIDERS.forEach((key) => {
       this.inputs[key].value = Math.round(this.settings.get(key) * 100);
     });
+    this.inputs.scenery.value = this.settings.get('scenery');
     TOGGLES.forEach((key) => {
       this.inputs[key].checked = this.settings.get(key);
     });

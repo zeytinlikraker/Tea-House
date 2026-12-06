@@ -1,3 +1,5 @@
+import { SCENERY_OPTIONS } from '../systems/daytime.js';
+
 export const SETTINGS_KEY = 'cay_evi_settings';
 
 export const DEFAULTS = {
@@ -8,7 +10,10 @@ export const DEFAULTS = {
   dim: 0,
   autoInvite: true,
   language: 'en',
+  scenery: 'auto',
 };
+
+const CHOICES = { scenery: SCENERY_OPTIONS };
 
 export const defaultStorage = () => {
   try {
@@ -23,6 +28,7 @@ function sanitize(saved) {
   for (const [key, fallback] of Object.entries(DEFAULTS)) {
     const value = saved?.[key];
     if (typeof value !== typeof fallback) continue;
+    if (CHOICES[key] && !CHOICES[key].includes(value)) continue;
     result[key] = typeof value === 'number' ? Math.min(1, Math.max(0, value)) : value;
   }
   return result;

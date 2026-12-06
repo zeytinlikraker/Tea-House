@@ -28,6 +28,6 @@ test('settings work without storage', () => {
 });
 
 test('every setting has a label', () => {
-  ['title', 'master', 'ambience', 'effects', 'dim', 'muted', 'autoInvite']
+  ['title', 'master', 'ambience', 'effects', 'dim', 'muted', 'autoInvite', 'scenery']
     .forEach((key) => assert.ok(en[`settings.${key}`], key));
 });

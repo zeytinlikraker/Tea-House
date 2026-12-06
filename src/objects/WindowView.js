@@ -1,13 +1,19 @@
-import { PALETTE as C, toNumber } from '../art/palette.js';
+import { toNumber } from '../art/palette.js';
 import { PX } from '../art/pixel.js';
 import { GLASS, LAMP, STREET_Y, CITY_WINDOWS } from '../art/room.js';
+import { SCENERY } from '../data/scenery.js';
+import { resolvePeriod } from '../systems/daytime.js';
 
 const between = (min, max) => Phaser.Math.Between(min, max);
 
 export default class WindowView {
-  constructor(scene) {
+  constructor(scene, settings) {
     this.scene = scene;
-    scene.add.image(0, 0, 'outside').setOrigin(0).setDepth(0);
+    this.settings = settings;
+    this.period = resolvePeriod(settings.get('scenery'));
+    this.look = SCENERY[this.period];
+    this.sky = scene.add.image(0, 0, `outside_${this.period}`).setOrigin(0).setDepth(0);
+    this.skyFade = scene.add.image(0, 0, `outside_${this.period}`).setOrigin(0).setDepth(0.5).setAlpha(0);
 
     this.createCityLights();
     this.createLampGlow();
@@ -16,18 +22,62 @@ export default class WindowView {
     this.rain = scene.add.graphics().setDepth(4);
     this.drops = Array.from({ length: 70 }, () => this.newDrop(true));
     this.beads = Array.from({ length: 14 }, () => this.newBead(true));
+
+    settings.onChange((key) => {
+      if (key === 'scenery') this.sync();
+    });
+    scene.time.addEvent({ delay: 20000, loop: true, callback: () => this.sync() });
+  }
+
+  sync() {
+    const period = resolvePeriod(this.settings.get('scenery'));
+    if (period === this.period) return;
+    this.period = period;
+    this.look = SCENERY[period];
+    this.skyFade.setTexture(`outside_${period}`).setAlpha(0);
+    this.scene.tweens.killTweensOf(this.skyFade);
+    this.scene.tweens.add({
+      targets: this.skyFade,
+      alpha: 1,
+      duration: 1500,
+      onComplete: () => {
+        this.sky.setTexture(`outside_${period}`);
+        this.skyFade.setAlpha(0);
+      },
+    });
+    this.applyLights();
+    this.applyGlow();
+  }
+
+  applyLights() {
+    this.lights.forEach((light, i) => {
+      this.scene.tweens.killTweensOf(light);
+      const alpha = this.look.lit(i) ? this.look.lightAlpha : 0;
+      this.scene.tweens.add({ targets: light, alpha, duration: 1500 });
+    });
+  }
+
+  applyGlow() {
+    const [outer, inner] = this.glowCircles;
+    const color = toNumber(this.look.lampLight);
+    outer.setFillStyle(color, 0.07 * this.look.glow);
+    inner.setFillStyle(color, 0.1 * this.look.glow);
   }
 
   createCityLights() {
     const lights = CITY_WINDOWS.map(([x, y], i) =>
-      this.scene.add.image(x * PX, y * PX, 'city_light').setOrigin(0).setDepth(1).setAlpha(i % 3 ? 0.85 : 0));
+      this.scene.add.image(x * PX, y * PX, 'city_light').setOrigin(0).setDepth(1)
+        .setAlpha(this.look.lit(i) ? this.look.lightAlpha : 0));
+    this.lights = lights;
 
     this.scene.time.addEvent({
       delay: 7000,
       loop: true,
       callback: () => {
+        if (!this.look.blink) return;
         const light = Phaser.Utils.Array.GetRandom(lights);
-        this.scene.tweens.add({ targets: light, alpha: light.alpha > 0.4 ? 0 : 0.85, duration: 1500 });
+        this.scene.tweens.killTweensOf(light);
+        this.scene.tweens.add({ targets: light, alpha: light.alpha > 0.4 ? 0 : this.look.lightAlpha, duration: 1500 });
       },
     });
   }
@@ -35,10 +85,12 @@ export default class WindowView {
   createLampGlow() {
     const x = (LAMP.x + 1) * PX;
     const y = (LAMP.y + 3) * PX;
-    const glow = this.scene.add.container(x, y, [
-      this.scene.add.circle(0, 0, 26, toNumber(C.lampLight), 0.07),
-      this.scene.add.circle(0, 0, 15, toNumber(C.lampLight), 0.1),
-    ]).setDepth(2);
+    this.glowCircles = [
+      this.scene.add.circle(0, 0, 26, toNumber(this.look.lampLight), 0.07),
+      this.scene.add.circle(0, 0, 15, toNumber(this.look.lampLight), 0.1),
+    ];
+    this.applyGlow();
+    const glow = this.scene.add.container(x, y, this.glowCircles).setDepth(2);
     this.scene.tweens.add({ targets: glow, alpha: 0.75, duration: 4000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
@@ -94,7 +146,7 @@ export default class WindowView {
   update(time, delta) {
     const seconds = Math.min(delta, 100) / 1000;
     const pixel = (x, y, h, alpha) => {
-      this.rain.fillStyle(toNumber(C.rain), alpha);
+      this.rain.fillStyle(toNumber(this.look.rain), alpha);
       this.rain.fillRect(Math.round(x) * PX, Math.round(y) * PX, PX, h * PX);
     };
     this.rain.clear();

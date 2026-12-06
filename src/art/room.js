@@ -1,5 +1,6 @@
 import { PALETTE as C } from './palette.js';
 import { makeTexture, ellipsePixels, ART_WIDTH, ART_HEIGHT } from './pixel.js';
+import { SCENERY } from '../data/scenery.js';
 
 export const GLASS = { x: 18, y: 24, w: 144, h: 100 };
 export const STREET_Y = 104;
@@ -13,47 +14,70 @@ export const CITY_WINDOWS = [
 
 const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-function drawOutside({ rect, dither }) {
+function drawSky({ rect, shape }, look) {
+  const { x, y, w, h } = GLASS;
+  rect(x, y, w, 28, look.skyTop);
+  rect(x, y + 28, w, 22, look.skyMid);
+  rect(x, y + 50, w, 18, look.skyLow);
+  rect(x, y + 68, w, h - 68, look.skyGlow);
+
+  if (look.stars) {
+    const random = seeded(11);
+    for (let i = 0; i < 26; i++) {
+      const sx = x + 2 + Math.floor(random() * (w - 4));
+      const sy = y + 2 + Math.floor(random() * 38);
+      rect(sx, sy, 1, 1, i % 4 === 0 ? '#f1eed8' : '#8f93b8');
+    }
+  }
+  if (look.body === 'moon') {
+    shape(ellipsePixels(56, 60, 5, 5), '#ece6c8');
+    shape(ellipsePixels(59, 58, 4, 4), look.skyLow);
+  }
+  if (look.body === 'sun') {
+    shape(ellipsePixels(56, 64, 7, 7), '#f6dca2');
+    shape(ellipsePixels(56, 64, 4, 4), '#fbf0c8');
+  }
+}
+
+function drawOutside(painter, look) {
+  const { rect, dither } = painter;
   const { x, y, w, h } = GLASS;
 
-  rect(x, y, w, 28, C.skyTop);
-  dither(x, y + 24, w, 4, C.skyMid);
-  rect(x, y + 28, w, 22, C.skyMid);
-  dither(x, y + 46, w, 4, C.skyLow);
-  rect(x, y + 50, w, 18, C.skyLow);
-  dither(x, y + 64, w, 4, C.skyGlow);
-  rect(x, y + 68, w, h - 68, C.skyGlow);
+  drawSky(painter, look);
+  dither(x, y + 24, w, 4, look.skyMid);
+  dither(x, y + 46, w, 4, look.skyLow);
+  dither(x, y + 64, w, 4, look.skyGlow);
 
   const far = [[18, 74, 18], [36, 80, 12], [64, 70, 16], [80, 78, 18], [122, 72, 20]];
   for (const [bx, by, bw] of far) {
-    rect(bx, by, bw, STREET_Y - by, C.farRoof);
-    rect(bx + 2, by - 2, bw - 4, 2, C.farRoof);
+    rect(bx, by, bw, STREET_Y - by, look.farRoof);
+    rect(bx + 2, by - 2, bw - 4, 2, look.farRoof);
   }
 
   const near = [[22, 76, 20], [48, 68, 22], [70, 82, 14], [96, 72, 20], [116, 86, 12], [142, 74, 20]];
   for (const [bx, by, bw] of near) {
-    rect(bx, by, bw, STREET_Y - by, C.nearRoof);
-    rect(bx - 1, by, bw + 2, 2, C.lampPost);
+    rect(bx, by, bw, STREET_Y - by, look.nearRoof);
+    rect(bx - 1, by, bw + 2, 2, look.edge);
   }
-  rect(63, 63, 4, 5, C.nearRoof);
+  rect(63, 63, 4, 5, look.nearRoof);
 
-  for (const [wx, wy] of CITY_WINDOWS) rect(wx, wy, 3, 4, C.cityWindowOff);
+  for (const [wx, wy] of CITY_WINDOWS) rect(wx, wy, 3, 4, look.cityWindowOff);
 
-  rect(x, STREET_Y, w, y + h - STREET_Y, C.street);
-  rect(x, STREET_Y, w, 1, C.lampPost);
+  rect(x, STREET_Y, w, y + h - STREET_Y, look.street);
+  rect(x, STREET_Y, w, 1, look.edge);
   const random = seeded(7);
   for (let i = 0; i < 34; i++) {
     const sx = x + Math.floor(random() * (w - 8));
     const sy = STREET_Y + 3 + Math.floor(random() * (y + h - STREET_Y - 4));
-    rect(sx, sy, 3 + Math.floor(random() * 6), 1, C.streetShine);
+    rect(sx, sy, 3 + Math.floor(random() * 6), 1, look.streetShine);
   }
 
   rect(LAMP.x, LAMP.y, 2, STREET_Y - LAMP.y + 6, C.lampPost);
   rect(LAMP.x - 2, STREET_Y + 6, 6, 2, C.lampPost);
   rect(LAMP.x - 3, LAMP.y - 2, 8, 2, C.lampPost);
-  rect(LAMP.x - 2, LAMP.y, 6, 5, C.lampLight);
+  rect(LAMP.x - 2, LAMP.y, 6, 5, look.lampLight);
   rect(LAMP.x - 2, LAMP.y + 5, 6, 1, C.lampPost);
-  for (let i = 0; i < 6; i++) rect(LAMP.x - 3 + (i % 2), STREET_Y + 10 + i * 2, 7 - (i % 3) * 2, 1, C.lampReflection);
+  for (let i = 0; i < 6; i++) rect(LAMP.x - 3 + (i % 2), STREET_Y + 10 + i * 2, 7 - (i % 3) * 2, 1, look.lampReflection);
 }
 
 function drawWall({ rect, clear }) {
@@ -147,7 +171,9 @@ function drawInfoPlaque({ rect }) {
 }
 
 export function buildRoomTextures(scene) {
-  makeTexture(scene, 'outside', ART_WIDTH, ART_HEIGHT, drawOutside);
+  for (const [period, look] of Object.entries(SCENERY)) {
+    makeTexture(scene, `outside_${period}`, ART_WIDTH, ART_HEIGHT, (painter) => drawOutside(painter, look));
+  }
   makeTexture(scene, 'room', ART_WIDTH, ART_HEIGHT, (p) => {
     drawWall(p);
     drawCurtainRod(p);

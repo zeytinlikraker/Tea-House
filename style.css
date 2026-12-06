@@ -74,6 +74,14 @@ body {
   accent-color: #c9a45c;
 }
 
+.setting select {
+  background: #2a2030;
+  color: #e8dcc2;
+  border: 2px solid #7d5a47;
+  padding: 4px;
+  font: inherit;
+}
+
 .setting-range input {
   width: 55%;
 }

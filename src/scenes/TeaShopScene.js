@@ -32,7 +32,7 @@ export default class TeaShopScene extends Phaser.Scene {
     this.settings = new Settings();
     this.audio = new AudioManager(this.settings);
     this.audio.listen();
-    this.windowView = new WindowView(this);
+    this.windowView = new WindowView(this, this.settings);
     this.add.image(0, 0, 'room').setOrigin(0).setDepth(10);
     this.add.text(WIDTH / 2, 10 * PX, t('game.title'), {
       fontFamily: 'ui-monospace, Consolas, monospace',
